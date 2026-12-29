@@ -2,9 +2,7 @@
 // Format CommonJS : fonctionne sans package.json. Aucune dépendance (API Resend appelée avec fetch).
 // Variables d'environnement Vercel :
 //   RESEND_API_KEY    (obligatoire)  clé API Resend (jamais dans le code)
-//   CONTACT_TO_EMAIL  (facultative)  adresse qui reçoit les demandes (plusieurs possibles, séparées par des virgules)
-//                                    À défaut : l'adresse de secours ci-dessous.
-const FALLBACK_TO = 'aurelien.trujillo.agentco@gmail.com';
+//   CONTACT_TO_EMAIL  (obligatoire)  adresse qui reçoit les demandes (plusieurs possibles, séparées par des virgules)
 
 const PROJETS = ['Acheter un bien', 'Louer un bien', 'Vendre un bien', 'Rénovation énergétique', 'Autre demande', "Rejoindre l'équipe"];
 const MODES = { TELEPHONE: 'Téléphone', 'E-MAIL': 'E-mail', EMAIL: 'E-mail', SMS: 'SMS', WHATSAPP: 'WhatsApp' };
@@ -88,7 +86,9 @@ module.exports = async function handler(req, res) {
     const { errors, d } = validate(body);
     if (errors.length) return res.status(400).json({ error: `Merci de vérifier : ${errors.join(', ')}.`, fields: errors });
 
-    const to = String(process.env.CONTACT_TO_EMAIL || FALLBACK_TO).split(',').map((x) => x.trim()).filter((x) => EMAIL_RE.test(x));
+    const toRaw = process.env.CONTACT_TO_EMAIL;
+    if (!toRaw || !String(toRaw).trim()) return res.status(500).json({ error: 'Missing CONTACT_TO_EMAIL' });
+    const to = String(toRaw).split(',').map((x) => x.trim()).filter((x) => EMAIL_RE.test(x));
     if (!to.length) throw new Error('Invalid CONTACT_TO_EMAIL');
 
     const { subject, text, html } = buildMail(d);
