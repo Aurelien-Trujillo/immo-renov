@@ -603,6 +603,25 @@ header{container-type:inline-size}
 .crm-fb .btn{padding:12px 22px}
 .crm-fb .btn:not(.ghost){background:var(--ink);color:#fff}
 @container (max-width:700px){.crm-row{grid-template-columns:1fr;gap:6px}.crm-l{display:block}.crm-form{grid-template-columns:1fr}}
+/* Fiches Suivi clients : une seule taille de texte, lignes 1 à 7 */
+#crm-list .crm-row{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:16px 0;font-size:.9rem;line-height:1.45;color:var(--ink)}
+#crm-list .crm-row *{font-size:inherit}
+#crm-list .crm-l1{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#crm-list .crm-who{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;min-width:0}
+#crm-list .crm-who b{font-family:var(--body);font-weight:600}
+#crm-list .crm-pj{color:var(--muted)}
+#crm-list .crm-dot{font-style:normal;color:var(--muted)}
+#crm-list .crm-st{flex:none;margin-left:auto;padding:4px 12px;letter-spacing:.06em;font-weight:500;white-space:nowrap}
+#crm-list .crm-l2,#crm-list .crm-l3,#crm-list .crm-l5{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;min-width:0}
+#crm-list .crm-l2 span,#crm-list .crm-l3 span{overflow-wrap:anywhere}
+#crm-list .crm-l3{color:var(--muted)}
+#crm-list .crm-l5{gap:6px 8px}
+#crm-list .crm-l5>span:first-child{font-weight:600;margin-right:2px}
+#crm-list .crm-pp{padding:4px 12px;letter-spacing:.06em;font-weight:500}
+#crm-list .crm-note{margin:0;color:var(--muted);min-height:1.45em;white-space:pre-wrap}
+#crm-list .crm-act{display:flex;flex-wrap:wrap;gap:8px}
+#crm-list .crm-act button{box-sizing:border-box;height:36px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:.06em;font-weight:500;line-height:1}
+
 .rv-bo,.rv-bo *{box-sizing:border-box}
 .rv-bo{display:none}
 html.editing .rv-bo{display:block;margin:18px 0 28px;padding:14px;background:rgba(0,175,229,.08);border:1px solid #00afe5;text-align:left}
@@ -2462,12 +2481,18 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     if(!rows.length){list.innerHTML='<p class="crm-empty">Aucun client dans cet onglet pour le moment.</p>';layApply();return;}
     var out='';
     rows.forEach(function(r){
-      var tel=r.tel.replace(/[^0-9+]/g,''),nm=(r.nom?'<b>'+esc(r.nom.toUpperCase())+'</b> ':'')+esc(r.prenom);
-      out+='<article class="crm-row"><div class="crm-c crm-n">'+nm+(CRM.tab==='all'?'<span class="crm-p">'+esc(crmLabel(r.projet))+'</span>':'')+'</div>'
-        +'<div class="crm-c"><span class="crm-l">Téléphone</span>'+(r.tel?'<a href="tel:'+esc(tel)+'">'+esc(r.tel)+'</a>':'—')+'</div>'
-        +'<div class="crm-c"><span class="crm-l">E-mail</span>'+(r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'—')+'</div>'
-        +'<div class="crm-meta"><span class="crm-st">'+esc(r.statut)+'</span>'+(r.ts?'<span>'+esc(frDate(new Date(r.ts)))+'</span>':'')+((r.cp||r.ville)?'<span>'+esc((r.cp+' '+r.ville).trim())+'</span>':'')+(r.delai?'<span>Délai : '+esc(r.delai)+'</span>':'')+(r.travaux?'<span>Travaux : '+esc(r.travaux)+'</span>':'')+'</div>'+(r.pref?'<div class="crm-pref"><b>Recontact souhaité :</b> '+crmPrefList(r.pref).map(function(p){return '<span class="crm-pp">'+esc(p)+'</span>';}).join('')+(crmPrefList(r.pref).length?'':'<span class="crm-pp">'+esc(r.pref)+'</span>')+'</div>':'')
-        +(r.note?'<p class="crm-note">'+esc(r.note)+'</p>':'')
+      var tel=r.tel.replace(/[^0-9+]/g,''),pl=crmPrefList(r.pref);
+      var l1=[('<b>'+esc(r.nom.toUpperCase())+'</b> '+esc(r.prenom)).trim()];
+      if(r.delai)l1.push('<span>Délai : '+esc(r.delai)+'</span>');
+      var pj=CRM.tab==='all'?'<span class="crm-pj">'+esc(crmLabel(r.projet))+'</span>':'';
+      var cv=(r.cp+' '+r.ville).trim();
+      out+='<article class="crm-row">'
+        +'<div class="crm-l1"><div class="crm-who">'+l1.join('<i class="crm-dot">·</i>')+pj+'</div><span class="crm-st">'+esc(r.statut)+'</span></div>'
+        +'<div class="crm-l2"><span>Téléphone : '+(r.tel?'<a href="tel:'+esc(tel)+'">'+esc(r.tel)+'</a>':'—')+'</span><span>E-mail : '+(r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'—')+'</span></div>'
+        +((cv||r.ts)?'<div class="crm-l3">'+(cv?'<span>'+esc(cv)+'</span>':'')+(r.ts?'<span>'+esc(frDate(new Date(r.ts)))+'</span>':'')+'</div>':'')
+        +(r.travaux?'<div class="crm-l4">Travaux : '+esc(r.travaux)+'</div>':'')
+        +(r.pref?'<div class="crm-l5"><span>Recontact souhaité :</span>'+(pl.length?pl.map(function(p){return '<span class="crm-pp">'+esc(p)+'</span>';}).join(''):'<span class="crm-pp">'+esc(r.pref)+'</span>')+'</div>':'')
+        +'<p class="crm-note">'+(r.note?esc(r.note):'')+'</p>'
         +'<div class="crm-act"><button type="button" data-crm="edit" data-id="'+esc(r.id)+'">Modifier</button>'
         +(CRM.del===r.id?'<button type="button" class="d" data-crm="delok" data-id="'+esc(r.id)+'">Confirmer la suppression</button><button type="button" data-crm="delno">Non</button>':'<button type="button" data-crm="del" data-id="'+esc(r.id)+'">Supprimer</button>')+'</div></article>';
     });
