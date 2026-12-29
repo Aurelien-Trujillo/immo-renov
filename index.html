@@ -2551,36 +2551,15 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     var proj=v('cf_projet'),k=projKey(proj),delai='',trav='';
     if(k==='achat'||k==='vente'||k==='location')delai=v('cf_delai');
     if(k==='reno'){delai=v('cf_rdelai');trav=checks('cf_travaux').join(', ');}
-    var payload={
-      date:frDate(new Date()),
-      statut:'Nouveau contact',
-      projet:proj,
-      nom:v('cf_nom'),
-      prenom:v('cf_prenom'),
-      telephone:v('cf_tel'),
-      email:v('cf_email'),
-      codePostal:v('cf_cp'),
-      ville:v('cf_ville'),
-      delai:delai,
-      travaux:trav,
-      preferences:checks('cf_pref'),
-      message:v('cf_msg'),
-      rgpdAccepted:true,
-      website:''
-    };
-    s.textContent='Envoi en cours...';
-    fetch('/api/leads',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(payload)
-    })
-    .then(function(r){
-      if(!r.ok)throw new Error('HTTP '+r.status);
-      s.textContent='Votre demande a bien été envoyée, nous vous recontacterons rapidement.';
-    })
-    .catch(function(){
-      s.textContent="Erreur lors de l'envoi. Réessayez dans un instant.";
-    });
+    var lines=['Date : '+frDate(new Date()),'Statut : Nouveau contact','Projet : '+proj,
+      'Nom : '+v('cf_nom'),'Prénom : '+(v('cf_prenom')||'-'),'Téléphone : '+v('cf_tel'),'E-mail : '+v('cf_email'),'Code postal : '+(v('cf_cp')||'-'),'Ville du projet : '+(v('cf_ville')||'-'),
+      'Délai : '+(delai||'-'),'Types de travaux : '+(trav||'-'),'Préférence de contact : '+(checks('cf_pref').join(', ')||'-'),
+      'Message :',v('cf_msg')];
+    var subj='Nouvelle demande : '+proj+' - '+v('cf_nom').toUpperCase()+(v('cf_prenom')?' '+v('cf_prenom'):'');
+    var href='mailto:'+to+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(lines.join('\n'));
+    s.textContent='';
+    var a=document.createElement('a');a.href=href;a.textContent='Ouvrir mon application de messagerie pour envoyer ce message à '+to;a.style.fontWeight='500';
+    s.appendChild(a);
   });
 
   document.addEventListener('keydown',function(e){if(e.key==='Escape')document.documentElement.classList.remove('menu-open');});
