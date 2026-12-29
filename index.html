@@ -2356,7 +2356,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     +'<section class="band view" data-view="mentions" hidden><div class="wrap"><div class="panel" data-panel="mentions">'+E('ment_h2','h2')+E('ment_t','p',' class="ment"')+blocks('mentions')+'</div></div></section>'
     +'<div class="floatcta">'+floatInner()+'</div><div class="foot-lnks"><strong>Boutons en bas de page</strong><div class="lnk pcp" id="cta-panel"></div><div class="lnk pcp" id="fb-panel"></div>'+linkCtl('contact_link','« Prendre contact » mène vers')+'<div class="lnk"><label>Numéro de téléphone affiché par « Voir le numéro »<input data-phone type="tel" autocomplete="off" placeholder="06 00 00 00 00" value="'+esc(S.phone_btn)+'"></label></div>'+socPanel()+'</div>'
     +'</main>'
-    +'<footer><div class="wrap">'+ftxt()+'<a class="fml" href="#mentions">Mentions légales</a>'+socHtml()+'</div></footer>';
+    +'<footer><div class="wrap">'+ftxt()+'<a class="fml" href="#mentions">Mentions légales</a>'+((!window.claude||isOwner)?'<a class="fml" href="#suivi">Suivi</a>':'')+socHtml()+'</div></footer>';
   }
 
   /* ---------- affichage et navigation ---------- */
