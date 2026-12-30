@@ -621,6 +621,10 @@ header{container-type:inline-size}
 #crm-list .crm-note{margin:0;color:var(--muted);min-height:1.45em;white-space:pre-wrap}
 #crm-list .crm-act{display:flex;flex-wrap:wrap;gap:8px}
 #crm-list .crm-act button{box-sizing:border-box;height:36px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:.06em;font-weight:500;line-height:1}
+[data-view="suivi"] .wrap.wide{max-width:none;padding-left:max(clamp(16px,3vw,56px),env(safe-area-inset-left,0px));padding-right:max(clamp(16px,3vw,56px),env(safe-area-inset-right,0px))}
+.crm-form [data-g].off{display:none!important}
+#crm-list .crm-l4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;min-width:0}
+#crm-list .crm-l4 span{overflow-wrap:anywhere}
 
 .rv-bo,.rv-bo *{box-sizing:border-box}
 .rv-bo{display:none}
@@ -1474,7 +1478,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     return h+'<div class="cf-add"><button type="button" data-cf="add">+ Ajouter un champ</button></div>';
   }
   var LAY={ct:{items:[['nom','Nom'],['prenom','Prénom'],['tel','Téléphone'],['email','E-mail'],['cp','Code postal'],['ville','Ville du projet'],['projet','Votre projet'],['delai','Délai du projet']],ck:'ct_cols',ok:'ct_order',pan:'lay-contact',root:'#contact-form'},
-    crm:{items:[['nom','Nom'],['prenom','Prénom'],['tel','Téléphone'],['email','E-mail'],['cp','Code postal'],['ville','Ville du projet'],['statut','Statut'],['projet','Projet'],['delai','Délai'],['travaux','Types de travaux']],ck:'crm_cols',ok:'crm_order',pan:'lay-suivi',root:'#crm-form'}};
+    crm:{items:[['nom','Nom'],['prenom','Prénom'],['tel','Téléphone'],['email','E-mail'],['cp','Code postal'],['ville','Ville du projet'],['statut','Statut'],['projet','Projet'],['delai','Délai'],['travaux','Types de travaux'],['adresse','Adresse (rue)'],['complement','Complément d\'adresse'],['typebien','Type de bien'],['surface','Surface'],['budget','Budget / prix estimé'],['secteur','Secteur souhaité'],['financement','Financement / dossier'],['typelogement','Type de logement'],['annee','Année / DPE'],['aides','Aides potentielles']],ck:'crm_cols',ok:'crm_order',pan:'lay-suivi',root:'#crm-form'}};
   function layCols(w){var n=parseInt(S[LAY[w].ck],10);return (n>=1&&n<=4)?n:2;}
   function layOrder(w){
     var L=LAY[w],ks=L.items.map(function(i){return i[0];}),have=String(S[L.ok]||'').split(',').filter(function(k,i,a){return ks.indexOf(k)>=0&&a.indexOf(k)===i;});
@@ -2362,7 +2366,12 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     +'<label data-it="tel">Téléphone<input name="tel" maxlength="30" autocomplete="off"></label><label data-it="email">E-mail<input name="email" maxlength="120" autocomplete="off"></label>'
     +'<label data-it="cp">Code postal<input name="cp" maxlength="20" autocomplete="off"></label><label data-it="ville">Ville du projet<input name="ville" maxlength="80" autocomplete="off"></label><label data-it="statut">Statut<select name="statut">'+CRM_ST.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select></label>'
     +'<label data-it="projet">Projet<select name="projet">'+CRM_PROJ.map(function(p){return '<option value="'+p[0]+'">'+p[1]+'</option>';}).join('')+'</select></label>'
-    +'<label data-it="delai">Délai<input name="delai" maxlength="80" autocomplete="off"></label><label data-it="travaux">Types de travaux<input name="travaux" maxlength="200" autocomplete="off"></label>'
+    +'<label data-it="delai">Délai<input name="delai" maxlength="80" autocomplete="off"></label><label data-it="travaux" data-g="reno">Types de travaux<input name="travaux" maxlength="200" autocomplete="off"></label>'
+    +'<label data-it="adresse">Adresse (rue)<input name="adresse" maxlength="150" autocomplete="off"></label><label data-it="complement">Complément d\'adresse<input name="complement" maxlength="150" autocomplete="off"></label>'
+    +'<label data-it="typebien" data-g="immo">Type de bien<input name="typebien" maxlength="80" placeholder="Maison, appartement, terrain…" autocomplete="off"></label><label data-it="surface" data-g="immo">Surface<input name="surface" maxlength="40" placeholder="m²" autocomplete="off"></label>'
+    +'<label data-it="budget" data-g="immo reno"><span class="bl">Budget</span><input name="budget" maxlength="80" autocomplete="off"></label><label data-it="secteur" data-g="immo">Secteur souhaité<input name="secteur" maxlength="120" autocomplete="off"></label>'
+    +'<label data-it="financement" data-g="immo">Financement / situation du dossier<input name="financement" maxlength="150" autocomplete="off"></label>'
+    +'<label data-it="typelogement" data-g="reno">Type de logement<input name="typelogement" maxlength="80" autocomplete="off"></label><label data-it="annee" data-g="reno">Année ou DPE<input name="annee" maxlength="80" placeholder="1975 · DPE E" autocomplete="off"></label><label data-it="aides" data-g="reno">Aides potentielles<input name="aides" maxlength="150" placeholder="MaPrimeRénov\', CEE…" autocomplete="off"></label>'
     +'<div class="w crm-prefw"><span class="crm-pl">Préférence de contact</span><input type="hidden" name="pref" value=""><div class="chips prefchips">'+CT_PREF.map(function(o){return '<label class="chip"><input type="checkbox" class="crm-pc" value="'+esc(o)+'"><span>'+esc(o)+'</span></label>';}).join('')+'</div></div>'
     +'<label class="w">Message / note<textarea name="note" rows="3" maxlength="2000"></textarea></label>'
     +'<div class="crm-fb"><button type="submit" class="btn" id="crm-save">Ajouter</button><button type="button" class="btn ghost" id="crm-cancel" hidden>Annuler</button></div></form></div></section>'
@@ -2379,6 +2388,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
   }
 
   /* ---------- affichage et navigation ---------- */
+  var CRM_G={achat:'immo',location:'immo',vente:'immo',reno:'reno'};
   var CRM_PROJ=[['achat','Acheter un bien'],['location','Louer un bien'],['vente','Vendre un bien'],['reno','Rénovation énergétique'],['autre','Autre demande'],['equipe','Rejoindre l\'équipe']];
   var CRM_ST=['Nouveau contact','À contacter','Contacté','En cours','Terminé'];
   var CRM={rows:[],tab:'all',edit:'',del:'',started:false,db:null};
@@ -2416,12 +2426,12 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
   function crmJoin(v){return Array.isArray(v)?v.join(', '):String(v||'');}
   function crmApplyRows(leads){
     CRM.rows=(leads||[]).map(function(r){
-      return {id:String(r.id),nom:String(r.nom||''),prenom:String(r.prenom||''),tel:String(r.telephone||''),email:String(r.email||''),projet:crmKey(r.projet),note:String(r.message||''),cp:String(r.codePostal||''),ville:String(r.ville||''),delai:String(r.delai||''),travaux:crmJoin(r.travaux),pref:crmJoin(r.preferredContact),statut:(!r.statut||r.statut==='Nouveau')?'Nouveau contact':String(r.statut),ts:Date.parse(r.createdAt)||0};
+      return {id:String(r.id),nom:String(r.nom||''),prenom:String(r.prenom||''),tel:String(r.telephone||''),email:String(r.email||''),projet:crmKey(r.projet),note:String(r.message||''),cp:String(r.codePostal||''),ville:String(r.ville||''),adresse:String(r.adresse||''),complement:String(r.complement||''),typebien:String(r.typeBien||''),surface:String(r.surface||''),budget:String(r.budget||''),secteur:String(r.secteur||''),financement:String(r.financement||''),typelogement:String(r.typeLogement||''),annee:String(r.anneeDpe||''),aides:String(r.aides||''),delai:String(r.delai||''),travaux:crmJoin(r.travaux),pref:crmJoin(r.preferredContact),statut:(!r.statut||r.statut==='Nouveau')?'Nouveau contact':String(r.statut),ts:Date.parse(r.createdAt)||0};
     });
   }
   function crmToApi(d){
     var split=function(s){return String(s||'').split(',').map(function(x){return x.trim();}).filter(Boolean);};
-    return {createdAt:new Date(d.ts||Date.now()).toISOString(),projet:crmLabel(d.projet),nom:d.nom,prenom:d.prenom,telephone:d.tel,email:d.email,codePostal:d.cp,ville:d.ville,delai:d.delai,travaux:split(d.travaux),preferredContact:split(d.pref),message:d.note,statut:d.statut};
+    return {createdAt:new Date(d.ts||Date.now()).toISOString(),projet:crmLabel(d.projet),nom:d.nom,prenom:d.prenom,telephone:d.tel,email:d.email,adresse:d.adresse||'',complement:d.complement||'',codePostal:d.cp,ville:d.ville,typeBien:d.typebien||'',surface:d.surface||'',budget:d.budget||'',secteur:d.secteur||'',financement:d.financement||'',typeLogement:d.typelogement||'',anneeDpe:d.annee||'',aides:d.aides||'',delai:d.delai,travaux:split(d.travaux),preferredContact:split(d.pref),message:d.note,statut:d.statut};
   }
   async function crmReload(){var j=await crmApi('GET');crmApplyRows(j.leads);crmRender();}
   function crmRemoteDb(){
@@ -2485,12 +2495,18 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
       var l1=[('<b>'+esc(r.nom.toUpperCase())+'</b> '+esc(r.prenom)).trim()];
       if(r.delai)l1.push('<span>Délai : '+esc(r.delai)+'</span>');
       var pj=CRM.tab==='all'?'<span class="crm-pj">'+esc(crmLabel(r.projet))+'</span>':'';
-      var cv=(r.cp+' '+r.ville).trim();
+      var g=CRM_G[r.projet]||'',cv=(r.cp+' '+r.ville).trim();
+      var addr=[r.adresse,r.complement,cv].filter(Boolean).join(', ');
+      var sf=/^\d+([.,]\d+)?$/.test((r.surface||'').trim())?r.surface.trim()+' m²':r.surface;
+      var bl=g==='reno'?'Budget envisagé':(r.projet==='vente'?'Prix estimé':'Budget');
+      var dt=[],dd=function(l,v){if(v)dt.push('<span>'+l+' : '+esc(v)+'</span>');};
+      if(g==='reno'){dd('Travaux',r.travaux);dd('Type de logement',r.typelogement);dd('Année / DPE',r.annee);dd(bl,r.budget);dd('Aides potentielles',r.aides);}
+      else{if(g==='immo'){dd('Type de bien',r.typebien);dd('Surface',sf);dd(bl,r.budget);dd('Secteur souhaité',r.secteur);dd('Financement / dossier',r.financement);}dd('Travaux',r.travaux);}
       out+='<article class="crm-row">'
         +'<div class="crm-l1"><div class="crm-who">'+l1.join('<i class="crm-dot">·</i>')+pj+'</div><span class="crm-st">'+esc(r.statut)+'</span></div>'
         +'<div class="crm-l2"><span>Téléphone : '+(r.tel?'<a href="tel:'+esc(tel)+'">'+esc(r.tel)+'</a>':'—')+'</span><span>E-mail : '+(r.email?'<a href="mailto:'+esc(r.email)+'">'+esc(r.email)+'</a>':'—')+'</span></div>'
-        +((cv||r.ts)?'<div class="crm-l3">'+(cv?'<span>'+esc(cv)+'</span>':'')+(r.ts?'<span>'+esc(frDate(new Date(r.ts)))+'</span>':'')+'</div>':'')
-        +(r.travaux?'<div class="crm-l4">Travaux : '+esc(r.travaux)+'</div>':'')
+        +((addr||r.ts)?'<div class="crm-l3">'+(addr?'<span>Adresse : '+esc(addr)+'</span>':'')+(r.ts?'<span>'+esc(frDate(new Date(r.ts)))+'</span>':'')+'</div>':'')
+        +(dt.length?'<div class="crm-l4">'+dt.join('')+'</div>':'')
         +(r.pref?'<div class="crm-l5"><span>Recontact souhaité :</span>'+(pl.length?pl.map(function(p){return '<span class="crm-pp">'+esc(p)+'</span>';}).join(''):'<span class="crm-pp">'+esc(r.pref)+'</span>')+'</div>':'')
         +'<p class="crm-note">'+(r.note?esc(r.note):'')+'</p>'
         +'<div class="crm-act"><button type="button" data-crm="edit" data-id="'+esc(r.id)+'">Modifier</button>'
@@ -2544,10 +2560,18 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     var c=e.target&&e.target.closest&&e.target.closest('.crm-pc');if(!c)return;
     crmPrefSync(c.closest('form'));
   });
+  function crmGroups(){
+    var fm=document.getElementById('crm-form');if(!fm)return;
+    var pj=fm.elements.projet.value,g=CRM_G[pj]||'';
+    [].forEach.call(fm.querySelectorAll('[data-g]'),function(l){l.classList.toggle('off',(' '+l.getAttribute('data-g')+' ').indexOf(' '+g+' ')<0);});
+    var b=fm.querySelector('[data-it="budget"] .bl');if(b)b.textContent=g==='reno'?'Budget envisagé':(pj==='vente'?'Prix estimé':'Budget');
+  }
+  document.addEventListener('change',function(e){if(e.target&&e.target.name==='projet'&&e.target.closest&&e.target.closest('#crm-form'))crmGroups();});
   function crmFormReset(){
     var fm=document.getElementById('crm-form');if(!fm)return;
     fm.reset();CRM.edit='';fm.elements.statut.value='À contacter';
     if(CRM.tab!=='all')fm.elements.projet.value=CRM.tab;
+    crmGroups();
     document.getElementById('crm-ft').textContent='Ajouter un client';
     document.getElementById('crm-save').textContent='Ajouter';
     document.getElementById('crm-cancel').hidden=true;
@@ -2555,14 +2579,14 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
   document.addEventListener('click',async function(e){
     var t=e.target&&e.target.closest?e.target:null;if(!t)return;
     var tb=t.closest('#root [data-crmtab]');
-    if(tb){CRM.tab=tb.getAttribute('data-crmtab');CRM.del='';if(!CRM.edit){var fm0=document.getElementById('crm-form');if(fm0&&CRM.tab!=='all')fm0.elements.projet.value=CRM.tab;}crmRender();return;}
+    if(tb){CRM.tab=tb.getAttribute('data-crmtab');CRM.del='';if(!CRM.edit){var fm0=document.getElementById('crm-form');if(fm0&&CRM.tab!=='all')fm0.elements.projet.value=CRM.tab;crmGroups();}crmRender();return;}
     if(t.closest('#crm-cancel')){crmFormReset();return;}
     var ca=t.closest('#root [data-crm]');
     if(!ca||!(isOwner||CRM.auth))return;
     var act=ca.getAttribute('data-crm'),id=ca.getAttribute('data-id'),row=CRM.rows.filter(function(r){return r.id===id;})[0];
     if(act==='edit'&&row){
       var fm=document.getElementById('crm-form');
-      CRM.edit=id;fm.elements.nom.value=row.nom;fm.elements.prenom.value=row.prenom;fm.elements.tel.value=row.tel;fm.elements.email.value=row.email;fm.elements.projet.value=row.projet;fm.elements.note.value=row.note;fm.elements.cp.value=row.cp;fm.elements.ville.value=row.ville;fm.elements.delai.value=row.delai;fm.elements.travaux.value=row.travaux;crmPrefLoad(fm,row.pref);fm.elements.statut.value=CRM_ST.indexOf(row.statut)>=0?row.statut:'À contacter';
+      CRM.edit=id;fm.elements.nom.value=row.nom;fm.elements.prenom.value=row.prenom;fm.elements.tel.value=row.tel;fm.elements.email.value=row.email;fm.elements.projet.value=row.projet;fm.elements.note.value=row.note;fm.elements.cp.value=row.cp;fm.elements.ville.value=row.ville;fm.elements.delai.value=row.delai;fm.elements.travaux.value=row.travaux;['adresse','complement','typebien','surface','budget','secteur','financement','typelogement','annee','aides'].forEach(function(k){fm.elements[k].value=row[k]||'';});crmGroups();crmPrefLoad(fm,row.pref);fm.elements.statut.value=CRM_ST.indexOf(row.statut)>=0?row.statut:'À contacter';
       document.getElementById('crm-ft').textContent='Modifier le client';document.getElementById('crm-save').textContent='Enregistrer';document.getElementById('crm-cancel').hidden=false;
       fm.scrollIntoView({block:'center'});
     }else if(act==='del'){CRM.del=id;crmRender();}
@@ -2578,7 +2602,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     var el=e.target.elements,nom=el.nom.value.trim().slice(0,60),pre=el.prenom.value.trim().slice(0,60);
     if(!nom&&!pre){crmMsg('Indiquez au moins un nom ou un prénom.');return;}
     var old=CRM.rows.filter(function(r){return r.id===CRM.edit;})[0];
-    var data={nom:nom,prenom:pre,tel:el.tel.value.trim().slice(0,30),email:el.email.value.trim().slice(0,120),projet:el.projet.value,note:el.note.value.trim().slice(0,2000),cp:el.cp.value.trim().slice(0,20),ville:el.ville.value.trim().slice(0,80),delai:el.delai.value.trim().slice(0,80),travaux:el.travaux.value.trim().slice(0,200),pref:el.pref.value.trim().slice(0,80),statut:el.statut.value,ts:old?old.ts:Date.now()};
+    var data={nom:nom,prenom:pre,tel:el.tel.value.trim().slice(0,30),email:el.email.value.trim().slice(0,120),projet:el.projet.value,note:el.note.value.trim().slice(0,2000),cp:el.cp.value.trim().slice(0,20),ville:el.ville.value.trim().slice(0,80),delai:el.delai.value.trim().slice(0,80),travaux:el.travaux.value.trim().slice(0,200),adresse:el.adresse.value.trim().slice(0,150),complement:el.complement.value.trim().slice(0,150),typebien:el.typebien.value.trim().slice(0,80),surface:el.surface.value.trim().slice(0,40),budget:el.budget.value.trim().slice(0,80),secteur:el.secteur.value.trim().slice(0,120),financement:el.financement.value.trim().slice(0,150),typelogement:el.typelogement.value.trim().slice(0,80),annee:el.annee.value.trim().slice(0,80),aides:el.aides.value.trim().slice(0,150),pref:el.pref.value.trim().slice(0,80),statut:el.statut.value,ts:old?old.ts:Date.now()};
     try{
       var ref=CRM.edit?CRM.db.collection('clients').doc(CRM.edit):CRM.db.collection('clients').doc();
       await ref.set(data);
@@ -2597,6 +2621,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     applyChipSt();renderChp();
     fbPanel();document.documentElement.setAttribute('data-fbpos',S.fb_pos||'r');
     applyCta();ctaPanel();
+    crmGroups();
     layApply();layPanels();
     ctSync();
     ensureSnap();
