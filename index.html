@@ -625,6 +625,25 @@ header{container-type:inline-size}
 .crm-form [data-g].off{display:none!important}
 #crm-list .crm-l4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;min-width:0}
 #crm-list .crm-l4 span{overflow-wrap:anywhere}
+#crm-stats[hidden]{display:none}
+.crm-statsmode .crm-imp,.crm-statsmode .crm-form,.crm-statsmode #lay-suivi{display:none}
+#crm-stats{font-size:.9rem;line-height:1.45;color:var(--ink)}
+#crm-stats *{font-size:inherit}
+.crm-sbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;margin-bottom:16px}
+.crm-sbar label{display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+.crm-sbar select{padding:0 12px;height:36px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:.9rem}
+.crm-sbtn{box-sizing:border-box;height:36px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--pcb,#151515);border-radius:999px;background:var(--pcf,#fff);color:var(--pctf,#151515);font:500 .9rem var(--body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.crm-sbtn:hover:not(:disabled){background:var(--pca,#151515);border-color:var(--pca,#151515);color:var(--pct,#fff)}
+.crm-sbtn:disabled{opacity:.6;cursor:default}
+.crm-smeta{color:var(--muted);height:36px;display:inline-flex;align-items:center}
+.crm-ms2{margin:0 0 12px;color:#b00020}
+.crm-swrap{width:100%;overflow-x:auto;border-top:1px solid var(--line)}
+.crm-stbl{width:100%;border-collapse:collapse}
+.crm-stbl th,.crm-stbl td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.crm-stbl th{font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.crm-stbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.crm-stbl tfoot td{font-weight:600;border-bottom:0}
+.crm-stbl .crm-sempty{color:var(--muted);text-align:center;padding:28px 14px}
 
 .rv-bo,.rv-bo *{box-sizing:border-box}
 .rv-bo{display:none}
@@ -2359,7 +2378,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     +'<section class="band view" data-view="avis"><div class="wrap"><p class="cap">'+E('tl_avis','span')+'</p>'+E('av_h2','h2')
     +rvBo()+'<div class="rpub">'+rvHtml()+'</div>'+blocks('avis')+'</div></section>'
     +'<section class="band view" data-view="suivi" hidden><div class="wrap wide"><h2 class="crm-h">Suivi clients</h2>'
-    +'<div class="crm-nav" id="crm-nav"></div><div class="lnk pcp" id="pcp-suivi"></div><div class="lnk pcp lay" id="lay-suivi"></div><div id="crm-msg" class="crm-msg" role="status"></div><div id="crm-list"></div>'
+    +'<div class="crm-nav" id="crm-nav"></div><div class="lnk pcp" id="pcp-suivi"></div><div class="lnk pcp lay" id="lay-suivi"></div><div id="crm-msg" class="crm-msg" role="status"></div><div id="crm-list"></div><div id="crm-stats" hidden></div>'
     +'<div class="crm-imp"><div class="crm-ft">Ajouter depuis un e-mail reçu</div><textarea id="crm-paste" rows="4" placeholder="Coller ici le message reçu"></textarea><button type="button" class="btn" id="crm-imp">Ajouter</button></div>'
     +'<form id="crm-form" class="crm-form" novalidate><div class="crm-ft" id="crm-ft">Ajouter un client</div>'
     +'<label data-it="nom">Nom<input name="nom" maxlength="60" autocomplete="off"></label><label data-it="prenom">Prénom<input name="prenom" maxlength="60" autocomplete="off"></label>'
@@ -2413,9 +2432,9 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
   /* ---------- Suivi clients sur le site déployé : fiches lues et écrites via /api/leads (Redis), mot de passe ADMIN_TOKEN ---------- */
   var CRMR={tok:'',timer:0};
   function crmLock(on){var sec=document.querySelector('#root [data-view="suivi"]');if(sec)sec.classList.toggle('crm-locked',!!on);}
-  function crmApi(method,query,body){
+  function crmApi(method,query,body,base){
     var h={'Authorization':'Bearer '+CRMR.tok};if(body)h['Content-Type']='application/json';
-    return fetch('/api/leads'+(query||''),{method:method,headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){
+    return fetch((base||'/api/leads')+(query||''),{method:method,headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){
       return r.json().catch(function(){return {};}).then(function(j){
         if(!r.ok){var er=new Error(j.error||('HTTP '+r.status));er.code=r.status;throw er;}
         return j;
@@ -2476,6 +2495,82 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     await crmRemoteStart();
     if(!CRM.auth)try{sessionStorage.removeItem('crm_tok');}catch(er){}
   });
+
+  /* ---------- Taux de clic : suivi des vues et des clics (site en ligne uniquement) ---------- */
+  var STAT={period:'30',data:null,loading:false,err:'',at:0,fresh:false};
+  var STAT_SEC={accueil:'Accueil',immobilier:'Immobilier','immobilier-vendeur':'Immobilier › Vendeur','immobilier-acquereur':'Immobilier › Acquéreur','immobilier-bailleur':'Immobilier › Bailleur',renovation:'Rénovation','renovation-habitat':'Rénovation › Habitat','renovation-energies':'Rénovation › Énergies','renovation-renovation':'Rénovation › Rénovation','renovation-eau':'Rénovation › Eau',equipe:'Équipe',avis:'Avis',contact:'Contact',mentions:'Mentions légales'};
+  function statSec(k){return STAT_SEC[k]||String(k).replace(/-/g,' › ');}
+  function statPct(c,v){return v>0?(c/v*100).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %':'—';}
+  function statNum(n){return Number(n||0).toLocaleString('fr-FR');}
+  function statsRender(){
+    var el=document.getElementById('crm-stats');if(!el)return;
+    var d=STAT.data,h='<div class="crm-sbar"><label>Période<select id="st-period">';
+    [['7','7 derniers jours'],['30','30 derniers jours'],['all','Tout']].forEach(function(o){h+='<option value="'+o[0]+'"'+(STAT.period===o[0]?' selected':'')+'>'+o[1]+'</option>';});
+    h+='</select></label><button type="button" class="crm-sbtn" id="st-refresh"'+(STAT.loading?' disabled':'')+'>'+(STAT.loading?'Actualisation…':'Rafraîchir')+'</button>';
+    if(d){var f=function(x){var m=String(x).split('-');return m[2]+'/'+m[1]+'/'+m[0];};h+='<span class="crm-smeta">Du '+f(d.from)+' au '+f(d.to)+' · mis à jour à '+new Date(STAT.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</span>';}
+    h+='</div>';
+    if(STAT.err)h+='<p class="crm-ms2">'+esc(STAT.err)+'</p>';
+    if(d){
+      var rows=d.rows.map(function(r){var v=d.views[r.section]||0;return {s:r.section,b:r.button,c:r.clicks,v:v};}).sort(function(a,b){return b.c-a.c||a.b.localeCompare(b.b);});
+      h+='<div class="crm-swrap"><table class="crm-stbl"><thead><tr><th>Bouton CTA</th><th>Section</th><th class="n">Clics</th><th class="n">Vues</th><th class="n">Taux de clic</th></tr></thead><tbody>';
+      if(!rows.length)h+='<tr><td colspan="5" class="crm-sempty">Aucun clic enregistré sur cette période.</td></tr>';
+      rows.forEach(function(r){h+='<tr><td>'+esc(r.b)+'</td><td>'+esc(statSec(r.s))+'</td><td class="n">'+statNum(r.c)+'</td><td class="n">'+statNum(r.v)+'</td><td class="n">'+statPct(r.c,r.v)+'</td></tr>';});
+      h+='</tbody><tfoot><tr><td>Total</td><td></td><td class="n">'+statNum(d.totalClicks)+'</td><td class="n">'+statNum(d.totalViews)+'</td><td class="n">'+statPct(d.totalClicks,d.totalViews)+'</td></tr></tfoot></table></div>';
+      h+='<p class="crm-hint">Taux de clic = clics ÷ vues de la section où se trouve le bouton × 100. Il peut dépasser 100 % si une même personne clique plusieurs fois. Les visites faites depuis ce Suivi, la maquette ou un navigateur automatisé ne sont pas comptées.</p>';
+    }else if(STAT.loading)h+='<p class="crm-hint">Chargement…</p>';
+    el.innerHTML=h;
+  }
+  async function statsLoad(force){
+    if(STAT.loading||(!force&&STAT.data))return;
+    STAT.loading=true;STAT.err='';statsRender();
+    try{STAT.data=await crmApi('GET','?period='+encodeURIComponent(STAT.period),null,'/api/stats');STAT.at=Date.now();}
+    catch(er){
+      if(er&&er.code===401){try{sessionStorage.removeItem('crm_tok');}catch(e){}CRMR.tok='';CRM.auth=false;STAT.loading=false;crmLoginShow('Session expirée : saisissez de nouveau le mot de passe.');return;}
+      STAT.err='Lecture impossible ('+((er&&er.message)||'erreur')+').';
+    }
+    STAT.loading=false;statsRender();
+  }
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||t.id!=='st-period')return;
+    STAT.period=t.value;statsLoad(true);
+  });
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('#st-refresh'):null;if(!t)return;
+    statsLoad(true);
+  });
+
+  /* ---------- Enregistrement des vues de page et des clics sur les boutons ---------- */
+  var TRK={lastC:'',lastT:0};
+  function trkOn(){
+    if(window.claude||navigator.webdriver||isOwner||editing)return false;
+    try{if(sessionStorage.getItem('crm_tok'))return false;}catch(e){}
+    return true;
+  }
+  function trkSec(){var h=(location.hash||'').replace('#','');if(h==='contact-equipe')h='contact';return NAMES.indexOf(h)<0?'accueil':h;}
+  function trkSend(o){
+    try{
+      var j=JSON.stringify(o);
+      if(navigator.sendBeacon&&navigator.sendBeacon('/api/stats',new Blob([j],{type:'application/json'})))return;
+      fetch('/api/stats',{method:'POST',headers:{'Content-Type':'application/json'},body:j,keepalive:true}).catch(function(){});
+    }catch(e){}
+  }
+  function trkView(){var s=trkSec();if(s==='suivi'||!trkOn())return;trkSend({t:'v',s:s});}
+  document.addEventListener('click',function(e){
+    if(!trkOn())return;
+    var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+    var el=t.closest('#root [data-cta], #root .floatcta .btn, #root .duo a, #root a.person, #contact-form button[type="submit"], #root a.btn');
+    if(!el||el.closest('[data-view="suivi"]'))return;
+    var lab;
+    if(el.matches('a.person'))lab='Voir ma page';
+    else if(el.matches('.duo a')){var sm=el.querySelector('small');lab=sm?sm.textContent:'';}
+    else lab=el.textContent;
+    lab=String(lab||'').replace(/\s+/g,' ').replace(/[\s→›»]+$/,'').trim().slice(0,60);
+    if(!lab)return;
+    var s=trkSec(),k=s+'|'+lab,now=Date.now();
+    if(k===TRK.lastC&&now-TRK.lastT<500)return;
+    TRK.lastC=k;TRK.lastT=now;
+    trkSend({t:'c',s:s,b:lab});
+  },true);
   function crmRender(){
     var nav=document.getElementById('crm-nav'),list=document.getElementById('crm-list');
     if(!nav||!list)return;
@@ -2483,10 +2578,14 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     CRM_PROJ.forEach(function(p){cnt[p[0]]=0;});
     CRM.rows.forEach(function(r){if(cnt[r.projet]===undefined)r.projet='autre';cnt[r.projet]++;});
     var tabs=[['all','Tous']].concat(CRM_PROJ),h='';
-    tabs.forEach(function(t){h+='<button type="button" data-crmtab="'+t[0]+'"'+(CRM.tab===t[0]?' aria-pressed="true"':' aria-pressed="false"')+'>'+esc(t[1])+' <span>'+cnt[t[0]]+'</span></button>';});
+    if(!window.claude)tabs.push(['ctr','Taux de clic']);
+    tabs.forEach(function(t){h+='<button type="button" data-crmtab="'+t[0]+'"'+(CRM.tab===t[0]?' aria-pressed="true"':' aria-pressed="false"')+'>'+esc(t[1])+(cnt[t[0]]===undefined?'':' <span>'+cnt[t[0]]+'</span>')+'</button>';});
     nav.innerHTML=h;
-    pcPanel('pcp-suivi',CRM.tab==='all'?'autre':CRM.tab);
-    var sec=document.querySelector('#root [data-view="suivi"]');if(sec)sec.setAttribute('data-ctab',CRM.tab);
+    var isCtr=CRM.tab==='ctr',stEl=document.getElementById('crm-stats');
+    pcPanel('pcp-suivi',(CRM.tab==='all'||isCtr)?'autre':CRM.tab);
+    var sec=document.querySelector('#root [data-view="suivi"]');if(sec){sec.setAttribute('data-ctab',isCtr?'autre':CRM.tab);sec.classList.toggle('crm-statsmode',isCtr);}
+    if(stEl)stEl.hidden=!isCtr;
+    if(isCtr){list.innerHTML='';if(STAT.fresh){STAT.fresh=false;statsRender();statsLoad(true);}return;}
     var rows=CRM.rows.filter(function(r){return CRM.tab==='all'||r.projet===CRM.tab;}).sort(function(a,b){return b.ts-a.ts;});
     if(!rows.length){list.innerHTML='<p class="crm-empty">Aucun client dans cet onglet pour le moment.</p>';layApply();return;}
     var out='';
@@ -2570,7 +2669,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
   function crmFormReset(){
     var fm=document.getElementById('crm-form');if(!fm)return;
     fm.reset();CRM.edit='';fm.elements.statut.value='À contacter';
-    if(CRM.tab!=='all')fm.elements.projet.value=CRM.tab;
+    if(CRM.tab!=='all'&&CRM.tab!=='ctr')fm.elements.projet.value=CRM.tab;
     crmGroups();
     document.getElementById('crm-ft').textContent='Ajouter un client';
     document.getElementById('crm-save').textContent='Ajouter';
@@ -2579,7 +2678,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
   document.addEventListener('click',async function(e){
     var t=e.target&&e.target.closest?e.target:null;if(!t)return;
     var tb=t.closest('#root [data-crmtab]');
-    if(tb){CRM.tab=tb.getAttribute('data-crmtab');CRM.del='';if(!CRM.edit){var fm0=document.getElementById('crm-form');if(fm0&&CRM.tab!=='all')fm0.elements.projet.value=CRM.tab;crmGroups();}crmRender();return;}
+    if(tb){CRM.tab=tb.getAttribute('data-crmtab');CRM.del='';if(CRM.tab==='ctr')STAT.fresh=true;if(!CRM.edit&&CRM.tab!=='ctr'){var fm0=document.getElementById('crm-form');if(fm0&&CRM.tab!=='all')fm0.elements.projet.value=CRM.tab;crmGroups();}crmRender();return;}
     if(t.closest('#crm-cancel')){crmFormReset();return;}
     var ca=t.closest('#root [data-crm]');
     if(!ca||!(isOwner||CRM.auth))return;
@@ -2658,7 +2757,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     if(v==='suivi')crmStart();
     if(!keepScroll)window.scrollTo(0,0);
   }
-  window.addEventListener('hashchange',function(){route();});
+  window.addEventListener('hashchange',function(){route();trkView();});
 
   function pad2(n){return (n<10?'0':'')+n;}
   function frDate(d){return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());}
@@ -3208,6 +3307,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
   }
 
   mount();
+  trkView();
   (async function(){
     try{
       var u=await window.claude.use('user');
