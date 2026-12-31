@@ -780,6 +780,14 @@ html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc
 .cb-bo .cbck{display:flex;align-items:center;gap:8px}
 .cb-bo .cbck input{width:auto;min-width:0}
 .cb-bo .cbsub{display:block;margin-top:10px}
+#cb-ed{position:fixed;z-index:70;left:0;top:var(--abh,0px);bottom:0;width:min(460px,100vw);display:flex;flex-direction:column;background:#fff;color:#151515;border-right:2px solid #00afe5;box-shadow:6px 0 30px rgba(0,0,0,.25);font:400 .85rem/1.4 var(--body)}
+#cb-ed[hidden]{display:none}
+#cb-ed .cb-edh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#151515;color:#fff}
+#cb-ed .cb-edb{flex:1;min-height:0;overflow-y:auto;padding:14px}
+#cb-ed label{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+#cb-ed label.cbck{flex-direction:row}
+#cb-ed input[type=text],#cb-ed input[type=url],#cb-ed select,#cb-ed textarea{width:100%;box-sizing:border-box;padding:8px;font:inherit;min-width:0;border:1px solid #bbb;background:#fff;color:#151515}
+#cb-ed button{font:inherit;padding:7px 12px;cursor:pointer}
 </style>
 <div id="admin"></div>
 <div id="root"></div>
@@ -2156,21 +2164,21 @@ html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc
 
   /* ---------- Chatbot d'assistance : réponses modifiables depuis le BO, couleurs reprises de « Voir le numéro » ---------- */
   var CB_DEF=[
-    {q:'Comment faire estimer mon bien ?',a:'L\'estimation de votre bien est gratuite. Cliquez sur « Prendre contact », choisissez « Vendre un bien » et décrivez votre projet : je vous recontacte rapidement.',k:'estimation estimer vendre vente prix valeur',s:'1'},
-    {q:'Je veux acheter : comment ça se passe ?',a:'Je vous aide à cadrer votre projet, à cibler le bon logement et à sécuriser votre achat jusqu\'à la signature. Vous pouvez aussi consulter l\'onglet Immobilier › Acquéreur ou cliquer sur « Prendre contact ».',k:'acheter achat acquéreur acquisition logement maison appartement',s:'1'},
-    {q:'Je souhaite mettre mon bien en location',a:'Estimation du loyer, mise en conformité, sélection du locataire, conseils et obligations : je vous accompagne à chaque étape. Cliquez sur « Prendre contact » et choisissez « Louer un bien ».',k:'louer location bailleur loyer locataire',s:'1'},
-    {q:'Quelles aides pour mes travaux de rénovation ?',a:'Des travaux de rénovation énergétique peuvent se financer en grande partie avec les aides. Lors de la visite technique, nous étudions ensemble les aides et le financement adaptés à votre situation. Cliquez sur « Prendre contact » puis « Rénovation énergétique ».',k:'aides aide financement subvention maprimerénov travaux prime',s:'1'},
-    {q:'Comment se déroule un projet de rénovation ?',a:'Visite technique et étude, plan des travaux sur mesure, aides et financement, puis chantier et suivi : je vous accompagne de la première visite jusqu\'à la fin des travaux.',k:'rénovation renovation chantier étapes déroulement isolation énergétique dpe',s:''},
-    {q:'Dans quelle zone intervenez-vous ?',a:'J\'interviens en Charente-Maritime. L\'onglet Équipe présente les zones d\'intervention sur la carte.',k:'zone secteur intervenez département charente maritime ville localisation',s:''},
-    {q:'Comment vous contacter ?',a:'Cliquez sur « Prendre contact » pour m\'envoyer votre demande, ou sur « Voir le numéro » pour m\'appeler. Je vous recontacte rapidement.',k:'contact contacter appeler téléphone numéro joindre rappeler mail',s:'1'},
-    {q:'Comment rejoindre l\'équipe ?',a:'Cliquez sur « Rejoindre l\'équipe » ou choisissez « Rejoindre l\'équipe » dans le formulaire de contact : je reviens vers vous rapidement.',k:'rejoindre équipe recrutement conseiller mandataire carrière',s:''}
+    {q:'Comment faire estimer mon bien ?',a:'L\'estimation de votre bien est gratuite. Faites-en la demande en quelques clics : je vous recontacte rapidement.',k:'estimation estimer vendre vente prix valeur',s:'1',b:'estim'},
+    {q:'Je veux acheter : comment ça se passe ?',a:'Je vous aide à cadrer votre projet, à cibler le bon logement et à sécuriser votre achat jusqu\'à la signature.',k:'acheter achat acquéreur acquisition logement maison appartement',s:'1',b:'#immobilier-acquereur',bl:'Voir la page Acquéreur'},
+    {q:'Je souhaite mettre mon bien en location',a:'Estimation du loyer, mise en conformité, sélection du locataire, conseils et obligations : je vous accompagne à chaque étape.',k:'louer location bailleur loyer locataire',s:'1',b:'#immobilier-bailleur',bl:'Voir la page Bailleur'},
+    {q:'Quelles aides pour mes travaux de rénovation ?',a:'Des travaux de rénovation énergétique peuvent se financer en grande partie avec les aides. Lors de la visite technique, nous étudions ensemble les aides et le financement adaptés à votre situation.',k:'aides aide financement subvention maprimerénov travaux prime',s:'1',b:'contact'},
+    {q:'Comment se déroule un projet de rénovation ?',a:'Visite technique et étude, plan des travaux sur mesure, aides et financement, puis chantier et suivi : je vous accompagne de la première visite jusqu\'à la fin des travaux.',k:'rénovation renovation chantier étapes déroulement isolation énergétique dpe',s:'',b:'#renovation',bl:'Voir la page Rénovation'},
+    {q:'Dans quelle zone intervenez-vous ?',a:'J\'interviens en Charente-Maritime. La carte de l\'onglet Équipe présente les zones d\'intervention.',k:'zone secteur intervenez département charente maritime ville localisation',s:'',b:'#equipe',bl:'Voir l\'équipe'},
+    {q:'Comment vous contacter ?',a:'Envoyez-moi votre demande, ou appelez-moi avec le bouton « Voir le numéro » : je vous recontacte rapidement.',k:'contact contacter appeler téléphone numéro joindre rappeler mail',s:'1',b:'contact'},
+    {q:'Comment rejoindre l\'équipe ?',a:'Vous souhaitez rejoindre l\'équipe ? Écrivez-moi via le formulaire de contact : je reviens vers vous rapidement.',k:'rejoindre équipe recrutement conseiller mandataire carrière',s:'',b:'#contact-equipe',bl:'Rejoindre l\'équipe'}
   ];
   var CB_HELLO='Bonjour ! Je réponds à vos questions sur l\'immobilier et la rénovation énergétique. Choisissez une question ou écrivez la vôtre.';
   var CB_NONE='Je n\'ai pas de réponse précise à cette question. Le plus simple : envoyez votre demande, je vous recontacte rapidement.';
   var cbOpen=false,cbInit=false;
   function cbList(){var a=null;try{a=JSON.parse(S.cb_qa||'');}catch(e){a=null;}
-    if(!Array.isArray(a))return CB_DEF.map(function(x){return {q:x.q,a:x.a,k:x.k,s:x.s};});
-    return a.filter(function(x){return x&&typeof x.q==='string';}).slice(0,20).map(function(x){return {q:String(x.q).slice(0,120),a:String(x.a||'').slice(0,800),k:String(x.k||'').slice(0,200),s:x.s==='1'?'1':''};});}
+    if(!Array.isArray(a))return CB_DEF.map(function(x){return {q:x.q,a:x.a,k:x.k,s:x.s,b:x.b||'',bl:x.bl||'',bu:''};});
+    return a.filter(function(x){return x&&typeof x.q==='string';}).slice(0,20).map(function(x){return {q:String(x.q).slice(0,120),a:String(x.a||'').slice(0,800),k:String(x.k||'').slice(0,200),s:x.s==='1'?'1':'',b:String(x.b||'').slice(0,60),bl:String(x.bl||'').slice(0,60),bu:String(x.bu||'').slice(0,300)};});}
   function cbSave(a){S.cb_qa=JSON.stringify(a);}
   function cbTxt(k,d){var v=String(S[k]==null?'':S[k]).trim();return v||d;}
   function cbIcon(){return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg>';}
@@ -2190,11 +2198,20 @@ html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc
     p.innerHTML='<div class="cb-h"><strong class="cb-t"></strong><button type="button" class="cb-x" data-cbclose="1" aria-label="Fermer l\'assistant">✕</button></div><div class="cb-m" aria-live="polite"></div><form class="cb-f" id="cb-form" autocomplete="off"><input type="text" id="cb-in" maxlength="200" aria-label="Votre question"><button type="submit" class="cb-s" aria-label="Envoyer">➤</button></form>';
     document.body.appendChild(p);return p;
   }
+  function cbBtnFor(it){
+    var b=String(it&&it.b||''),href='',lab='';
+    if(b==='contact'){href=lk('contact_link');lab='Prendre contact';}
+    else if(b==='estim'){href=lk('link_estim');lab=String(S.vend_btn||'').replace(/\s+/g,' ').trim()||'Faire estimer mon bien';}
+    else if(b==='ext'){href=/^https:\/\//i.test(String(it.bu||'').trim())?String(it.bu).trim():'';lab='En savoir plus';}
+    else{var m=/^#([a-z-]+)$/.exec(b);if(m&&(NAMES.indexOf(m[1])>=0||m[1]==='contact-equipe')){href=b;lab='Voir : '+(PAGELAB[m[1]]||m[1]);}}
+    if(!href||href==='#')return null;
+    return {href:href,label:String(it.bl||'').trim()||lab};
+  }
   function cbAdd(who,txt,cta){
     var m=document.querySelector('#cb-panel .cb-m');if(!m)return;
     var old=m.querySelector('.cb-q');if(old)old.remove();
     var d=document.createElement('div');d.className='cb-b '+(who==='u'?'cb-u':'cb-a');d.textContent=txt;
-    if(cta){var a=document.createElement('a');a.className='cb-cta';a.href='#contact';a.textContent='Prendre contact';d.appendChild(document.createElement('br'));d.appendChild(a);}
+    if(cta){var a=document.createElement('a');a.className='cb-cta';a.href=cta.href;a.textContent=cta.label;if(cta.href.charAt(0)!=='#'){a.target='_blank';a.rel='noopener';}d.appendChild(document.createElement('br'));d.appendChild(a);}
     m.appendChild(d);
   }
   function cbChips(){
@@ -2238,7 +2255,7 @@ html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc
     var it=item||cbMatch(q);
     if(suggested)cbTrack({t:'b',e:'chatbot_sq',s:trkSecSafe(),q:q});
     else cbTrack({t:'b',e:'chatbot_free',s:trkSecSafe(),n:it?0:1});
-    if(it)cbAdd('a',it.a||'');else cbAdd('a',cbTxt('cb_none',CB_NONE),true);
+    if(it)cbAdd('a',it.a||'',cbBtnFor(it));else cbAdd('a',cbTxt('cb_none',CB_NONE),cbBtnFor({b:'contact'}));
     cbChips();cbScroll();
   }
   function trkSecSafe(){return typeof trkSec==='function'?trkSec():((location.hash||'').replace('#','')||'accueil');}
@@ -2249,7 +2266,7 @@ html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc
     if(t.closest('[data-cbclose]')){cbClose();return;}
     var c=t.closest('[data-cbchip]');
     if(c){var q=c.getAttribute('data-cbchip'),it=null;cbList().forEach(function(x){if(!it&&x.q===q)it=x;});cbAsk(q,true,it);return;}
-    if(t.closest('#cb-panel .cb-cta'))cbClose();
+    var ca=t.closest('#cb-panel .cb-cta');if(ca&&(ca.getAttribute('href')||'').charAt(0)==='#')cbClose();
   });
   document.addEventListener('submit',function(e){
     if(!e.target||e.target.id!=='cb-form')return;
@@ -2267,27 +2284,57 @@ html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc
     h+='<label>Message quand aucune réponse ne correspond<textarea data-cbf="cb_none" rows="3" maxlength="300">'+esc(cbTxt('cb_none',CB_NONE))+'</textarea></label>';
     h+='<strong class="cbsub">Questions et réponses</strong>';
     l.forEach(function(x,i){
-      h+='<div class="cbrow"><label>Question<input type="text" data-cbq="'+i+'" maxlength="120" value="'+esc(x.q)+'"></label><label>Réponse<textarea data-cba="'+i+'" rows="3" maxlength="800">'+esc(x.a)+'</textarea></label><label>Mots-clés (facultatif, séparés par des espaces)<input type="text" data-cbk="'+i+'" maxlength="200" value="'+esc(x.k)+'"></label><div class="cbrowb"><label class="cbck"><input type="checkbox" data-cbs="'+i+'"'+(x.s==='1'?' checked':'')+'> Question rapide (bouton proposé aux visiteurs)</label><button type="button" data-cbdel="'+i+'" aria-label="Supprimer cette question">✕ Supprimer</button></div></div>';
+      h+='<div class="cbrow"><label>Question<input type="text" data-cbq="'+i+'" maxlength="120" value="'+esc(x.q)+'"></label><label>Réponse<textarea data-cba="'+i+'" rows="3" maxlength="800">'+esc(x.a)+'</textarea></label><label>Mots-clés (facultatif, séparés par des espaces)<input type="text" data-cbk="'+i+'" maxlength="200" value="'+esc(x.k)+'"></label>'+cbTargetSel(i,x)+'<div class="cbrowb"><label class="cbck"><input type="checkbox" data-cbs="'+i+'"'+(x.s==='1'?' checked':'')+'> Question rapide (bouton proposé aux visiteurs)</label><button type="button" data-cbdel="'+i+'" aria-label="Supprimer cette question">✕ Supprimer</button></div></div>';
     });
     h+='<div class="cbbtns">'+(l.length<20?'<button type="button" data-cbadd="1">+ Ajouter une question</button>':'')+'<button type="button" data-cbreset="1">Rétablir les réponses d\'origine</button></div>';
     return h+'</div>';
   }
+  function cbTargetSel(i,x){
+    var v=String(x.b||''),h='<label>Bouton sous la réponse<select data-cbb="'+i+'"><option value=""'+(v===''?' selected':'')+'>Aucun bouton</option>'
+      +'<option value="contact"'+(v==='contact'?' selected':'')+'>Prendre contact (même lien que le bouton du bas)</option>'
+      +'<option value="estim"'+(v==='estim'?' selected':'')+'>Faire estimer mon bien (même bouton que la page Vendeur)</option>';
+    NAMES.forEach(function(n){h+='<option value="#'+n+'"'+(v==='#'+n?' selected':'')+'>Onglet : '+esc(PAGELAB[n]||n)+'</option>';if(n==='contact')h+='<option value="#contact-equipe"'+(v==='#contact-equipe'?' selected':'')+'>Onglet : Contact › « Rejoindre l\'équipe » présélectionné</option>';});
+    h+='<option value="ext"'+(v==='ext'?' selected':'')+'>Adresse web (https://…)</option></select></label>';
+    if(v!=='')h+='<label>Texte du bouton (vide = texte automatique)<input type="text" data-cbbl="'+i+'" maxlength="60" value="'+esc(x.bl||'')+'"></label>';
+    if(v==='ext')h+='<label>Adresse web du bouton<input type="url" data-cbbu="'+i+'" maxlength="300" placeholder="https://…" value="'+esc(x.bu||'')+'"></label>';
+    return h;
+  }
+  function cbDrawer(open){
+    var d=document.getElementById('cb-ed');
+    if(!d){
+      if(!open)return;
+      d=document.createElement('aside');d.id='cb-ed';d.hidden=true;d.setAttribute('aria-label','Modifier le chatbot');
+      d.innerHTML='<div class="cb-edh"><strong>Chatbot</strong><span><button type="button" class="abtn" data-cbprev="1">Aperçu</button> <button type="button" class="abtn ghost" data-cbedclose="1" aria-label="Fermer">✕</button></span></div><div class="cb-edb"></div>';
+      document.body.appendChild(d);
+    }
+    if(open){d.querySelector('.cb-edb').innerHTML=cbPanel();d.hidden=false;}
+    else{d.hidden=true;}
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('#ab-cb,[data-cbprev],[data-cbedclose]');if(!t)return;
+    if(t.id==='ab-cb'){var d=document.getElementById('cb-ed');cbDrawer(!d||d.hidden);return;}
+    if(t.hasAttribute('data-cbedclose')){cbDrawer(false);return;}
+    if(t.hasAttribute('data-cbprev')){if(!cbOpen)cbOpenPanel();}
+  });
   function cbRePanel(){var el=document.getElementById('cb-bo');if(el){var t=document.createElement('div');t.innerHTML=cbPanel();el.replaceWith(t.firstChild);}}
-  function cbAfterEdit(){if(cbInit){var m=document.querySelector('#cb-panel .cb-m');if(m&&!m.querySelector('.cb-u'))cbChips();}}
+  function cbAfterEdit(){if(cbInit){var m=document.querySelector('#cb-panel .cb-m');if(m&&!m.querySelector('.cb-u')){m.innerHTML='';cbAdd('a',cbTxt('cb_hello',CB_HELLO));cbChips();}}}
   document.addEventListener('input',function(e){
     var t=e.target;if(!t||!t.closest||!t.closest('#cb-bo'))return;
     var f=t.getAttribute('data-cbf');
-    if(f&&f!=='cb_on'){S[f]=t.value;if(f==='cb_btn'){var sp=document.querySelector('.cb-open span');if(sp)sp.textContent=cbTxt('cb_btn','Une question ?');}return;}
+    if(f&&f!=='cb_on'){S[f]=t.value;if(f==='cb_btn'){var sp=document.querySelector('.cb-open span');if(sp)sp.textContent=cbTxt('cb_btn','Une question ?');}if(f==='cb_title'){var tt=document.querySelector('#cb-panel .cb-t');if(tt)tt.textContent=cbTxt('cb_title','Assistant');}cbAfterEdit();return;}
     var a=cbList(),i;
     if((i=t.getAttribute('data-cbq'))!==null)a[+i].q=t.value;
     else if((i=t.getAttribute('data-cba'))!==null)a[+i].a=t.value;
     else if((i=t.getAttribute('data-cbk'))!==null)a[+i].k=t.value;
+    else if((i=t.getAttribute('data-cbbl'))!==null)a[+i].bl=t.value;
+    else if((i=t.getAttribute('data-cbbu'))!==null)a[+i].bu=t.value;
     else return;
     cbSave(a);cbAfterEdit();
   });
   document.addEventListener('change',function(e){
     var t=e.target;if(!t||!t.closest||!t.closest('#cb-bo'))return;
     if(t.getAttribute('data-cbf')==='cb_on'){S.cb_on=t.checked?'1':'0';cbRefreshBtn();if(!t.checked)cbClose();return;}
+    var bi=t.getAttribute('data-cbb');if(bi!==null){var ab=cbList();ab[+bi].b=t.value;cbSave(ab);cbRePanel();return;}
     var i=t.getAttribute('data-cbs');if(i!==null){var a=cbList();a[+i].s=t.checked?'1':'';cbSave(a);cbAfterEdit();}
   });
   document.addEventListener('click',function(e){
@@ -2588,7 +2635,7 @@ html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc
     +'<div class="hp" aria-hidden="true"><label>Ne pas remplir<input type="text" name="cf_website" id="cf_website" tabindex="-1" autocomplete="off"></label></div>'
     +'<div class="f full"><button class="btn" type="submit">Envoyer</button></div><p id="status" role="status"></p></form></div></section>'
     +'<section class="band view" data-view="mentions" hidden><div class="wrap"><div class="panel" data-panel="mentions">'+E('ment_h2','h2')+E('ment_t','p',' class="ment"')+blocks('mentions')+'</div></div></section>'
-    +'<div class="floatcta">'+floatInner()+'</div><div class="foot-lnks"><strong>Boutons en bas de page</strong><div class="lnk pcp" id="cta-panel"></div><div class="lnk pcp" id="fb-panel"></div>'+linkCtl('contact_link','« Prendre contact » mène vers')+'<div class="lnk"><label>Numéro de téléphone affiché par « Voir le numéro »<input data-phone type="tel" autocomplete="off" placeholder="06 00 00 00 00" value="'+esc(S.phone_btn)+'"></label></div>'+socPanel()+cbPanel()+'</div>'
+    +'<div class="floatcta">'+floatInner()+'</div><div class="foot-lnks"><strong>Boutons en bas de page</strong><div class="lnk pcp" id="cta-panel"></div><div class="lnk pcp" id="fb-panel"></div>'+linkCtl('contact_link','« Prendre contact » mène vers')+'<div class="lnk"><label>Numéro de téléphone affiché par « Voir le numéro »<input data-phone type="tel" autocomplete="off" placeholder="06 00 00 00 00" value="'+esc(S.phone_btn)+'"></label></div>'+socPanel()+'</div>'
     +'</main>'
     +'<footer><div class="wrap">'+ftxt()+'<a class="fml" href="#mentions">Mentions légales</a>'+((!window.claude||isOwner)?'<a class="fml" href="#suivi">Suivi</a>':'')+socHtml()+'</div></footer>';
   }
@@ -3279,6 +3326,8 @@ html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc
     document.getElementById('ab-save').hidden=!on;
     document.getElementById('ab-cancel').hidden=!on;
     document.getElementById('ab-set').hidden=!on;
+    document.getElementById('ab-cb').hidden=!on;
+    if(!on)cbDrawer(false);
     curTxt=null;hideSizeCtl();
     if(!on)document.getElementById('ab-settings').hidden=true;
     setStatus(on?'Cliquez sur un texte pour le modifier, puis enregistrez.':'');
@@ -3344,7 +3393,8 @@ html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc
       +'<button class="abtn" type="button" id="ab-edit">Modifier le site</button>'
       +'<button class="abtn" type="button" id="ab-save" hidden>Enregistrer et publier</button>'
       +'<button class="abtn ghost" type="button" id="ab-cancel" hidden>Annuler</button>'
-      +'<button class="abtn ghost" type="button" id="ab-set" hidden>Liens et numéro</button></div>'
+      +'<button class="abtn ghost" type="button" id="ab-set" hidden>Liens et numéro</button>'
+      +'<button class="abtn ghost" type="button" id="ab-cb" hidden>Chatbot</button></div>'
       +'<div id="ab-status" role="status"></div>'
       +'<div class="ab-settings" id="ab-settings" hidden>'+sh+'</div></div></div>';
     syncSettings();
