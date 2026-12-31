@@ -1,7 +1,10 @@
 // /api/stats : statistiques de clics et de vues (même base Upstash Redis que les fiches clients)
 //   POST : enregistre un événement anonyme  { t: "v" (vue) | "c" (clic), s: section, b: nom du bouton (clics) }
+//          ou un événement du chatbot, compté à part :
+//          { t: "b", e: "chatbot_click" | "chatbot_sq" (question suggérée, q) | "chatbot_free" (question libre, n=1 si sans réponse), s: section }
 //   GET  : (protégé par ADMIN_TOKEN) ?period=7|30|all  -> clics et vues agrégés
-// Stockage : un hash Redis par jour (stats:AAAA-MM-JJ), champs "v|section" et "c|section|bouton" incrémentés.
+// Stockage : un hash Redis par jour (stats:AAAA-MM-JJ), champs "v|section", "c|section|bouton" et, pour le chatbot
+// (jamais mélangé aux clics ni au taux de clic global), "b|open|section", "b|sq|section|question", "b|free|section", "b|nores|section".
 // Aucune donnée personnelle (pas d'IP, pas de cookie) n'est conservée dans les statistiques.
 // CommonJS, sans dépendance. Variables : KV_REST_API_URL, KV_REST_API_TOKEN, ADMIN_TOKEN.
 const crypto = require('crypto');
@@ -43,10 +46,23 @@ async function handlePost(req, res) {
   let b = req.body;
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = null; } }
   if (!b || typeof b !== 'object') return res.status(400).json({ error: 'Requête invalide.' });
-  const t = b.t === 'v' || b.t === 'c' ? b.t : null;
+  const t = b.t === 'v' || b.t === 'c' || b.t === 'b' ? b.t : null;
   const s = String(b.s || '');
   if (!t || !/^[a-z0-9-]{1,40}$/.test(s)) return res.status(400).json({ error: 'Événement invalide.' });
   let field = `v|${s}`;
+  let extra = null;
+  if (t === 'b') {
+    const e = String(b.e || '');
+    if (e === 'chatbot_click') field = `b|open|${s}`;
+    else if (e === 'chatbot_sq') {
+      const q = clean(b.q, 80);
+      if (!q) return res.status(400).json({ error: 'Question manquante.' });
+      field = `b|sq|${s}|${q}`;
+    } else if (e === 'chatbot_free') {
+      field = `b|free|${s}`;
+      if (b.n === 1 || b.n === true) extra = `b|nores|${s}`;
+    } else return res.status(400).json({ error: 'Événement invalide.' });
+  }
   if (t === 'c') {
     const name = clean(b.b, 60);
     if (!name) return res.status(400).json({ error: 'Bouton manquant.' });
@@ -58,7 +74,9 @@ async function handlePost(req, res) {
   const [n, , len, exists] = await redis([['INCR', rl], ['EXPIRE', rl, 120], ['HLEN', key], ['HEXISTS', key, field]], '/pipeline');
   if (Number(n.result) > MAX_PER_MIN) return res.status(429).json({ error: 'Trop de requêtes.' });
   if (!Number(exists.result) && Number(len.result) >= MAX_FIELDS_DAY) return res.status(204).end();
-  await redis([['HINCRBY', key, field, 1], ['EXPIRE', key, KEEP_SECONDS]], '/pipeline');
+  const cmds = [['HINCRBY', key, field, 1], ['EXPIRE', key, KEEP_SECONDS]];
+  if (extra) cmds.push(['HINCRBY', key, extra, 1]);
+  await redis(cmds, '/pipeline');
   return res.status(204).end();
 }
 
@@ -81,17 +99,33 @@ async function handleGet(req, res) {
   const out = await redis(days.map((d) => ['HGETALL', `stats:${d}`]), '/pipeline');
   const views = {};
   const clicks = {};
+  const chat = { open: {}, free: {}, nores: {}, sqSec: {}, sq: {} };
   out.forEach((o) => {
     const a = (o && o.result) || [];
     for (let i = 0; i + 1 < a.length; i += 2) {
       const parts = String(a[i]).split('|');
       const v = Number(a[i + 1]) || 0;
       if (parts[0] === 'v') views[parts[1]] = (views[parts[1]] || 0) + v;
-      else if (parts[0] === 'c') { const k = parts[1] + '|' + parts.slice(2).join('|'); clicks[k] = (clicks[k] || 0) + v; }
+      else if (parts[0] === 'b') {
+        const kind = parts[1], sec = parts[2];
+        if (kind === 'open' || kind === 'free' || kind === 'nores') chat[kind][sec] = (chat[kind][sec] || 0) + v;
+        else if (kind === 'sq') { const q = parts.slice(3).join('|'); chat.sq[q] = (chat.sq[q] || 0) + v; chat.sqSec[sec] = (chat.sqSec[sec] || 0) + v; }
+      } else if (parts[0] === 'c') { const k = parts[1] + '|' + parts.slice(2).join('|'); clicks[k] = (clicks[k] || 0) + v; }
     }
   });
   const rows = Object.keys(clicks).map((k) => { const i = k.indexOf('|'); return { section: k.slice(0, i), button: k.slice(i + 1), clicks: clicks[k] }; });
+  const secs = Object.keys(Object.assign({}, chat.open, chat.free, chat.sqSec));
+  const sum = (o) => Object.values(o).reduce((x, y) => x + y, 0);
+  const chatOut = {
+    rows: secs.map((sec) => ({ section: sec, opens: chat.open[sec] || 0, suggested: chat.sqSec[sec] || 0, free: chat.free[sec] || 0, noAnswer: chat.nores[sec] || 0 })),
+    suggested: Object.keys(chat.sq).map((q) => ({ question: q, count: chat.sq[q] })),
+    totalOpens: sum(chat.open),
+    totalSuggested: sum(chat.sq),
+    totalFree: sum(chat.free),
+    totalNoAnswer: sum(chat.nores),
+  };
   return res.status(200).json({
+    chat: chatOut,
     period: p === 'all' ? 'all' : String(n),
     from: days[days.length - 1],
     to: days[0],

@@ -647,6 +647,8 @@ header{container-type:inline-size}
 .crm-stbl th{font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .crm-stbl .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .crm-stbl tfoot td{font-weight:600;border-bottom:0}
+.crm-sh{margin:32px 0 10px;font-family:var(--body);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.crm-sh small{font-weight:400;letter-spacing:.02em;text-transform:none;color:var(--muted)}
 .crm-stbl .crm-sempty{color:var(--muted);text-align:center;padding:28px 14px}
 
 .rv-bo,.rv-bo *{box-sizing:border-box}
@@ -744,6 +746,40 @@ header .tagline>span{font-size:inherit!important;font-weight:400!important;color
 }
 html.pv .drawer{right:max(0px,calc(50% - var(--pvw)/2));width:min(300px,calc(var(--pvw) * .8))}
 html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50% - var(--pvw)/2))}
+
+/* Chatbot d'assistance */
+.floatcta{align-items:flex-end}
+.fcol{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.fcol .btn{text-align:center}
+.cb-open{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cb-open svg{flex:none}
+#cb-panel{position:fixed;z-index:60;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100vw - 32px));height:min(560px,calc(100dvh - 32px));display:flex;flex-direction:column;background:var(--bg,#fff);color:var(--ink,#151515);border:2px solid var(--cbb,#151515);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.28);overflow:hidden;font:400 .9rem/1.45 var(--body)}
+#cb-panel[hidden]{display:none}
+html[data-fbpos="l"] #cb-panel{right:auto;left:max(16px,env(safe-area-inset-left,0px))}
+html[data-fbpos="c"] #cb-panel{right:auto;left:50%;transform:translateX(-50%)}
+html[data-page="suivi"] #cb-panel,html[data-page="mentions"] #cb-panel{display:none!important}
+html.pv #cb-panel{right:max(16px,calc(50% - var(--pvw)/2 + 16px));max-width:calc(var(--pvw) - 32px)}
+#cb-panel .cb-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--cbb,#151515);color:var(--cbk,#fff)}
+#cb-panel .cb-t{font-family:var(--body);font-weight:600;font-size:.9rem;letter-spacing:.12em;text-transform:uppercase}
+#cb-panel .cb-x{border:0;background:transparent;color:inherit;font:inherit;font-size:1rem;cursor:pointer;padding:4px 6px}
+#cb-panel .cb-m{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#cb-panel .cb-b{max-width:88%;padding:10px 12px;border-radius:12px;white-space:pre-line;overflow-wrap:anywhere}
+#cb-panel .cb-a{align-self:flex-start;background:var(--surface,#f1f1f1);color:var(--ink,#151515)}
+#cb-panel .cb-u{align-self:flex-end;background:var(--cbb,#151515);color:var(--cbk,#fff)}
+#cb-panel .cb-cta{display:inline-block;margin-top:8px;padding:8px 14px;border:2px solid var(--cbb,#151515);border-radius:999px;color:inherit;text-decoration:none;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+#cb-panel .cb-q{display:flex;flex-wrap:wrap;gap:8px}
+#cb-panel .cb-chip{border:1.5px solid var(--cbb,#151515);background:transparent;color:inherit;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;text-align:left}
+#cb-panel .cb-chip:hover,#cb-panel .cb-chip:focus-visible{background:var(--cbb,#151515);color:var(--cbk,#fff)}
+#cb-panel .cb-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line,#ddd)}
+#cb-panel .cb-f input{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid var(--line,#ccc);border-radius:999px;background:var(--bg,#fff);color:inherit;font:inherit}
+#cb-panel .cb-s{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--cbb,#151515);color:var(--cbk,#fff);font:inherit;cursor:pointer}
+#cb-panel button:focus-visible,#cb-panel a:focus-visible,#cb-panel input:focus-visible{outline:2px solid var(--cbb,#151515);outline-offset:2px}
+.cb-bo .cbrow{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line,#ddd)}
+.cb-bo textarea{width:100%;font:inherit;padding:8px;box-sizing:border-box;min-width:0}
+.cb-bo .cbrowb,.cb-bo .cbbtns{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.cb-bo .cbck{display:flex;align-items:center;gap:8px}
+.cb-bo .cbck input{width:auto;min-width:0}
+.cb-bo .cbsub{display:block;margin-top:10px}
 </style>
 <div id="admin"></div>
 <div id="root"></div>
@@ -826,7 +862,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     foot:"© 2027 Aurélien Trujillo EI · SIREN 529 168 148",
     ment_cap:"Informations légales", ment_h2:"Mentions légales", ment_t:"Éditeur du site : Aurélien Trujillo, entrepreneur individuel (EI) — SIREN 529 168 148.",
     phone_btn:"06 60 81 59 41",
-    so_fb:"0",so_ig:"0",so_tt:"0",so_li:"0",so_yt:"0",so_x:"0",so_extra:"",su_x:"",su_fb:"",su_ig:"",su_tt:"",su_li:"",su_yt:"",
+    so_fb:"0",so_ig:"0",so_tt:"0",so_li:"0",so_yt:"0",so_x:"0",so_extra:"",cb_on:"1",cb_btn:"Une question ?",cb_title:"Assistant",cb_hello:"",cb_none:"",cb_qa:"",su_x:"",su_fb:"",su_ig:"",su_tt:"",su_li:"",su_yt:"",
     contact_link:"#contact",
     pz_accueil:"100", pz_immobilier:"100", pz_immobilier_vendeur:"100", pz_immobilier_acquereur:"100", pz_immobilier_bailleur:"100", pz_renovation:"100", pz_renovation_habitat:"100", pz_renovation_energies:"100", pz_renovation_renovation:"100", pz_renovation_eau:"100", pz_equipe:"100", pz_avis:"100", pz_contact:"100",
     team_pw:"100", team_cols:"3", ban_h:"", ban_w:"", p1_pw:"", p2_pw:"", p3_pw:"",
@@ -1559,6 +1595,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
       el.classList.add('cta-x');el.classList.toggle('cta-xr',(e.r!==''||S.cta_r!==''));
       ctaVars(el.style,eb,ef,ea,e.w||S.cta_w,e.r!==''?e.r:S.cta_r);
     }
+    cbSyncSoon();
   }
   function curPg(){var p=document.documentElement.getAttribute('data-page')||'accueil';if(p==='contact'){var fm=document.getElementById('contact-form'),pr=fm?fm.getAttribute('data-proj'):'';return 'contact-'+(pr==='reno'?'reno':pr==='autre'||!pr?'autre':'achat');}
     return p==='equipe'?'equipe-'+(teamFilter==='renovation'?'renovation':'immobilier'):p;}
@@ -1669,6 +1706,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     var s=document.documentElement.style;
     PC_KEYS.forEach(function(k){var b=pcHex(k,'b'),fl=pcHex(k,'f'),a=pcHex(k,'a');
       s.setProperty('--b-'+k,b);s.setProperty('--f-'+k,fl);s.setProperty('--a-'+k,a);s.setProperty('--t-'+k,pcInk(a));s.setProperty('--tf-'+k,pcInk(fl));});
+    cbSyncSoon();
   }
   function pcPanel(id,k){
     var el=document.getElementById(id);if(!el)return;
@@ -2106,7 +2144,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
   function floatInner(){
     return fbOrder().map(function(k){
       if(k==='contact')return '<a class="btn" data-cta="contact" data-ctab="contact"'+linkAttrs(lk('contact_link'))+'>Prendre contact</a>';
-      if(k==='tel')return '<a class="btn ghost" id="show-tel" data-cta="tel" data-ctab="tel" href="'+esc(telHref())+'">Voir le numéro</a>';
+      if(k==='tel'){var tb='<a class="btn ghost" id="show-tel" data-cta="tel" data-ctab="tel" href="'+esc(telHref())+'">Voir le numéro</a>',cbb=cbBtn();return cbb?'<span class="fcol">'+cbb+tb+'</span>':tb;}
       var x=null;S.fbx.forEach(function(y){if(y.id===k)x=y;});if(!x)return '';
       return '<a class="btn" data-fx="1" data-cta="fx:'+x.id+'"'+linkAttrs(x.u)+'>'+esc(x.t||'Nouveau bouton')+'</a>';
     }).join('');
@@ -2115,6 +2153,151 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     var el=document.querySelector('.floatcta');if(el){el.innerHTML=floatInner();ctaRekey();}
     document.documentElement.setAttribute('data-fbpos',S.fb_pos||'r');
   }
+
+  /* ---------- Chatbot d'assistance : réponses modifiables depuis le BO, couleurs reprises de « Voir le numéro » ---------- */
+  var CB_DEF=[
+    {q:'Comment faire estimer mon bien ?',a:'L\'estimation de votre bien est gratuite. Cliquez sur « Prendre contact », choisissez « Vendre un bien » et décrivez votre projet : je vous recontacte rapidement.',k:'estimation estimer vendre vente prix valeur',s:'1'},
+    {q:'Je veux acheter : comment ça se passe ?',a:'Je vous aide à cadrer votre projet, à cibler le bon logement et à sécuriser votre achat jusqu\'à la signature. Vous pouvez aussi consulter l\'onglet Immobilier › Acquéreur ou cliquer sur « Prendre contact ».',k:'acheter achat acquéreur acquisition logement maison appartement',s:'1'},
+    {q:'Je souhaite mettre mon bien en location',a:'Estimation du loyer, mise en conformité, sélection du locataire, conseils et obligations : je vous accompagne à chaque étape. Cliquez sur « Prendre contact » et choisissez « Louer un bien ».',k:'louer location bailleur loyer locataire',s:'1'},
+    {q:'Quelles aides pour mes travaux de rénovation ?',a:'Des travaux de rénovation énergétique peuvent se financer en grande partie avec les aides. Lors de la visite technique, nous étudions ensemble les aides et le financement adaptés à votre situation. Cliquez sur « Prendre contact » puis « Rénovation énergétique ».',k:'aides aide financement subvention maprimerénov travaux prime',s:'1'},
+    {q:'Comment se déroule un projet de rénovation ?',a:'Visite technique et étude, plan des travaux sur mesure, aides et financement, puis chantier et suivi : je vous accompagne de la première visite jusqu\'à la fin des travaux.',k:'rénovation renovation chantier étapes déroulement isolation énergétique dpe',s:''},
+    {q:'Dans quelle zone intervenez-vous ?',a:'J\'interviens en Charente-Maritime. L\'onglet Équipe présente les zones d\'intervention sur la carte.',k:'zone secteur intervenez département charente maritime ville localisation',s:''},
+    {q:'Comment vous contacter ?',a:'Cliquez sur « Prendre contact » pour m\'envoyer votre demande, ou sur « Voir le numéro » pour m\'appeler. Je vous recontacte rapidement.',k:'contact contacter appeler téléphone numéro joindre rappeler mail',s:'1'},
+    {q:'Comment rejoindre l\'équipe ?',a:'Cliquez sur « Rejoindre l\'équipe » ou choisissez « Rejoindre l\'équipe » dans le formulaire de contact : je reviens vers vous rapidement.',k:'rejoindre équipe recrutement conseiller mandataire carrière',s:''}
+  ];
+  var CB_HELLO='Bonjour ! Je réponds à vos questions sur l\'immobilier et la rénovation énergétique. Choisissez une question ou écrivez la vôtre.';
+  var CB_NONE='Je n\'ai pas de réponse précise à cette question. Le plus simple : envoyez votre demande, je vous recontacte rapidement.';
+  var cbOpen=false,cbInit=false;
+  function cbList(){var a=null;try{a=JSON.parse(S.cb_qa||'');}catch(e){a=null;}
+    if(!Array.isArray(a))return CB_DEF.map(function(x){return {q:x.q,a:x.a,k:x.k,s:x.s};});
+    return a.filter(function(x){return x&&typeof x.q==='string';}).slice(0,20).map(function(x){return {q:String(x.q).slice(0,120),a:String(x.a||'').slice(0,800),k:String(x.k||'').slice(0,200),s:x.s==='1'?'1':''};});}
+  function cbSave(a){S.cb_qa=JSON.stringify(a);}
+  function cbTxt(k,d){var v=String(S[k]==null?'':S[k]).trim();return v||d;}
+  function cbIcon(){return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/></svg>';}
+  function cbBtn(){return S.cb_on==='0'?'':'<button type="button" class="btn ghost cb-open" data-chatbot="open" data-ctab="tel" aria-haspopup="dialog" aria-expanded="'+(cbOpen?'true':'false')+'">'+cbIcon()+'<span>'+esc(cbTxt('cb_btn','Une question ?'))+'</span></button>';}
+  function cbHex(c){var m=/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c||'');if(!m||(m[4]!==undefined&&+m[4]===0))return '';return '#'+[1,2,3].map(function(i){return ('0'+(+m[i]).toString(16)).slice(-2);}).join('');}
+  var cbT=0;
+  function cbSync(){
+    var p=document.getElementById('cb-panel');if(!p)return;
+    var ref=document.querySelector('.floatcta .btn[data-ctab="tel"]:not(.cb-open)')||document.querySelector('.floatcta .cb-open');if(!ref)return;
+    var cs=getComputedStyle(ref),b=cbHex(cs.borderTopColor)||cbHex(cs.color)||'#151515';
+    p.style.setProperty('--cbb',b);p.style.setProperty('--cbk',pcInk(b));
+  }
+  function cbSyncSoon(){cbSync();clearTimeout(cbT);cbT=setTimeout(cbSync,320);}
+  function cbEnsure(){
+    var p=document.getElementById('cb-panel');if(p)return p;
+    p=document.createElement('div');p.id='cb-panel';p.hidden=true;p.setAttribute('role','dialog');p.setAttribute('aria-label','Assistant');
+    p.innerHTML='<div class="cb-h"><strong class="cb-t"></strong><button type="button" class="cb-x" data-cbclose="1" aria-label="Fermer l\'assistant">✕</button></div><div class="cb-m" aria-live="polite"></div><form class="cb-f" id="cb-form" autocomplete="off"><input type="text" id="cb-in" maxlength="200" aria-label="Votre question"><button type="submit" class="cb-s" aria-label="Envoyer">➤</button></form>';
+    document.body.appendChild(p);return p;
+  }
+  function cbAdd(who,txt,cta){
+    var m=document.querySelector('#cb-panel .cb-m');if(!m)return;
+    var old=m.querySelector('.cb-q');if(old)old.remove();
+    var d=document.createElement('div');d.className='cb-b '+(who==='u'?'cb-u':'cb-a');d.textContent=txt;
+    if(cta){var a=document.createElement('a');a.className='cb-cta';a.href='#contact';a.textContent='Prendre contact';d.appendChild(document.createElement('br'));d.appendChild(a);}
+    m.appendChild(d);
+  }
+  function cbChips(){
+    var m=document.querySelector('#cb-panel .cb-m');if(!m)return;
+    var old=m.querySelector('.cb-q');if(old)old.remove();
+    var l=cbList().filter(function(x){return x.s==='1'&&x.q;});if(!l.length)return;
+    var w=document.createElement('div');w.className='cb-q';
+    l.forEach(function(x,i){var b=document.createElement('button');b.type='button';b.className='cb-chip';b.setAttribute('data-cbchip',x.q);b.textContent=x.q;w.appendChild(b);});
+    m.appendChild(w);
+  }
+  function cbScroll(){var m=document.querySelector('#cb-panel .cb-m');if(m)m.scrollTop=m.scrollHeight;}
+  function cbTrack(o){try{if(typeof trkOn==='function'&&trkOn())trkSend(o);}catch(e){}}
+  function cbToken(w){return String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(function(x){return x.length>2&&CB_STOP.indexOf(x)<0;});}
+  var CB_STOP=['les','des','une','pour','par','sur','mon','mes','ton','nous','vous','est','que','qui','quoi','comment','quel','quelle','quels','quelles','dans','avec','sans','cette','ces','son','ses','aux','vos','votre','notre','pas','plus','peut','puis','etc','suis','veux','voudrais','souhaite','aimerais','bonjour','merci'];
+  function cbMatch(text){
+    var qt=cbToken(text);if(!qt.length)return null;
+    var best=null,bs=0;
+    cbList().forEach(function(x){
+      var it=cbToken(x.q+' '+x.k),sc=0;
+      qt.forEach(function(t){for(var i=0;i<it.length;i++){var u=it[i];if(u===t||(t.length>=5&&u.length>=5&&(u.indexOf(t.slice(0,5))===0))){sc++;break;}}});
+      if(sc>bs){bs=sc;best=x;}
+    });
+    return bs>0?best:null;
+  }
+  function cbOpenPanel(){
+    var p=cbEnsure();cbOpen=true;
+    p.querySelector('.cb-t').textContent=cbTxt('cb_title','Assistant');
+    p.setAttribute('aria-label',cbTxt('cb_title','Assistant'));
+    if(!cbInit){cbInit=true;cbAdd('a',cbTxt('cb_hello',CB_HELLO));cbChips();}
+    cbSync();p.hidden=false;
+    var b=document.querySelector('.cb-open');if(b)b.setAttribute('aria-expanded','true');
+    var i=document.getElementById('cb-in');if(i)setTimeout(function(){try{i.focus({preventScroll:true});}catch(e){}},30);
+    cbScroll();
+  }
+  function cbClose(){
+    var p=document.getElementById('cb-panel');cbOpen=false;if(p)p.hidden=true;
+    var b=document.querySelector('.cb-open');if(b){b.setAttribute('aria-expanded','false');try{b.focus({preventScroll:true});}catch(e){}}
+  }
+  function cbAsk(q,suggested,item){
+    cbAdd('u',q);
+    var it=item||cbMatch(q);
+    if(suggested)cbTrack({t:'b',e:'chatbot_sq',s:trkSecSafe(),q:q});
+    else cbTrack({t:'b',e:'chatbot_free',s:trkSecSafe(),n:it?0:1});
+    if(it)cbAdd('a',it.a||'');else cbAdd('a',cbTxt('cb_none',CB_NONE),true);
+    cbChips();cbScroll();
+  }
+  function trkSecSafe(){return typeof trkSec==='function'?trkSec():((location.hash||'').replace('#','')||'accueil');}
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target:null;if(!t)return;
+    var o=t.closest('[data-chatbot="open"]');
+    if(o){if(cbOpen){cbClose();return;}cbOpenPanel();cbTrack({t:'b',e:'chatbot_click',s:trkSecSafe()});return;}
+    if(t.closest('[data-cbclose]')){cbClose();return;}
+    var c=t.closest('[data-cbchip]');
+    if(c){var q=c.getAttribute('data-cbchip'),it=null;cbList().forEach(function(x){if(!it&&x.q===q)it=x;});cbAsk(q,true,it);return;}
+    if(t.closest('#cb-panel .cb-cta'))cbClose();
+  });
+  document.addEventListener('submit',function(e){
+    if(!e.target||e.target.id!=='cb-form')return;
+    e.preventDefault();var i=document.getElementById('cb-in'),v=(i.value||'').trim().slice(0,200);if(!v)return;i.value='';cbAsk(v,false,null);
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&cbOpen)cbClose();});
+  function cbRefreshBtn(){var el=document.querySelector('.floatcta');if(el){el.innerHTML=floatInner();ctaRekey();}}
+  /* --- BO : panneau « Assistant (chatbot) » --- */
+  function cbPanel(){
+    var l=cbList(),h='<div class="lnk cb-bo" id="cb-bo"><strong>Assistant (chatbot) en bas de page</strong><span class="hint">Le bouton s\'affiche au-dessus de « Voir le numéro » et reprend automatiquement les couleurs de ce bouton. Les visiteurs choisissent une question rapide ou écrivent la leur : l\'assistant cherche la meilleure réponse dans la liste ci-dessous.</span>';
+    h+='<label class="cbck"><input type="checkbox" data-cbf="cb_on"'+(S.cb_on==='0'?'':' checked')+'> Afficher l\'assistant sur le site</label>';
+    h+='<label>Texte du bouton<input type="text" data-cbf="cb_btn" maxlength="30" value="'+esc(cbTxt('cb_btn','Une question ?'))+'"></label>';
+    h+='<label>Titre de la fenêtre<input type="text" data-cbf="cb_title" maxlength="40" value="'+esc(cbTxt('cb_title','Assistant'))+'"></label>';
+    h+='<label>Message d\'accueil<textarea data-cbf="cb_hello" rows="3" maxlength="300">'+esc(cbTxt('cb_hello',CB_HELLO))+'</textarea></label>';
+    h+='<label>Message quand aucune réponse ne correspond<textarea data-cbf="cb_none" rows="3" maxlength="300">'+esc(cbTxt('cb_none',CB_NONE))+'</textarea></label>';
+    h+='<strong class="cbsub">Questions et réponses</strong>';
+    l.forEach(function(x,i){
+      h+='<div class="cbrow"><label>Question<input type="text" data-cbq="'+i+'" maxlength="120" value="'+esc(x.q)+'"></label><label>Réponse<textarea data-cba="'+i+'" rows="3" maxlength="800">'+esc(x.a)+'</textarea></label><label>Mots-clés (facultatif, séparés par des espaces)<input type="text" data-cbk="'+i+'" maxlength="200" value="'+esc(x.k)+'"></label><div class="cbrowb"><label class="cbck"><input type="checkbox" data-cbs="'+i+'"'+(x.s==='1'?' checked':'')+'> Question rapide (bouton proposé aux visiteurs)</label><button type="button" data-cbdel="'+i+'" aria-label="Supprimer cette question">✕ Supprimer</button></div></div>';
+    });
+    h+='<div class="cbbtns">'+(l.length<20?'<button type="button" data-cbadd="1">+ Ajouter une question</button>':'')+'<button type="button" data-cbreset="1">Rétablir les réponses d\'origine</button></div>';
+    return h+'</div>';
+  }
+  function cbRePanel(){var el=document.getElementById('cb-bo');if(el){var t=document.createElement('div');t.innerHTML=cbPanel();el.replaceWith(t.firstChild);}}
+  function cbAfterEdit(){if(cbInit){var m=document.querySelector('#cb-panel .cb-m');if(m&&!m.querySelector('.cb-u'))cbChips();}}
+  document.addEventListener('input',function(e){
+    var t=e.target;if(!t||!t.closest||!t.closest('#cb-bo'))return;
+    var f=t.getAttribute('data-cbf');
+    if(f&&f!=='cb_on'){S[f]=t.value;if(f==='cb_btn'){var sp=document.querySelector('.cb-open span');if(sp)sp.textContent=cbTxt('cb_btn','Une question ?');}return;}
+    var a=cbList(),i;
+    if((i=t.getAttribute('data-cbq'))!==null)a[+i].q=t.value;
+    else if((i=t.getAttribute('data-cba'))!==null)a[+i].a=t.value;
+    else if((i=t.getAttribute('data-cbk'))!==null)a[+i].k=t.value;
+    else return;
+    cbSave(a);cbAfterEdit();
+  });
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||!t.closest||!t.closest('#cb-bo'))return;
+    if(t.getAttribute('data-cbf')==='cb_on'){S.cb_on=t.checked?'1':'0';cbRefreshBtn();if(!t.checked)cbClose();return;}
+    var i=t.getAttribute('data-cbs');if(i!==null){var a=cbList();a[+i].s=t.checked?'1':'';cbSave(a);cbAfterEdit();}
+  });
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('#cb-bo [data-cbdel],#cb-bo [data-cbadd],#cb-bo [data-cbreset]');if(!t)return;
+    var a=cbList();
+    if(t.hasAttribute('data-cbdel'))a.splice(+t.getAttribute('data-cbdel'),1),cbSave(a);
+    else if(t.hasAttribute('data-cbadd')){if(a.length>=20)return;a.push({q:'',a:'',k:'',s:''});cbSave(a);}
+    else S.cb_qa='';
+    cbRePanel();cbAfterEdit();
+  });
   function fbDest(x,k){
     var v=x?String(x.u||''):'',m=/^#([a-z-]+)$/.exec(v),internal=!!m&&(NAMES.indexOf(m[1])>=0||m[1]==='contact-equipe'),ext=!internal&&(!!v||(x&&x._ext));
     var h='<select data-fbl="'+k+'" aria-label="Destination du bouton">'+opt('','— Choisir la destination —',(internal||ext)?'x':'');
@@ -2405,7 +2588,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     +'<div class="hp" aria-hidden="true"><label>Ne pas remplir<input type="text" name="cf_website" id="cf_website" tabindex="-1" autocomplete="off"></label></div>'
     +'<div class="f full"><button class="btn" type="submit">Envoyer</button></div><p id="status" role="status"></p></form></div></section>'
     +'<section class="band view" data-view="mentions" hidden><div class="wrap"><div class="panel" data-panel="mentions">'+E('ment_h2','h2')+E('ment_t','p',' class="ment"')+blocks('mentions')+'</div></div></section>'
-    +'<div class="floatcta">'+floatInner()+'</div><div class="foot-lnks"><strong>Boutons en bas de page</strong><div class="lnk pcp" id="cta-panel"></div><div class="lnk pcp" id="fb-panel"></div>'+linkCtl('contact_link','« Prendre contact » mène vers')+'<div class="lnk"><label>Numéro de téléphone affiché par « Voir le numéro »<input data-phone type="tel" autocomplete="off" placeholder="06 00 00 00 00" value="'+esc(S.phone_btn)+'"></label></div>'+socPanel()+'</div>'
+    +'<div class="floatcta">'+floatInner()+'</div><div class="foot-lnks"><strong>Boutons en bas de page</strong><div class="lnk pcp" id="cta-panel"></div><div class="lnk pcp" id="fb-panel"></div>'+linkCtl('contact_link','« Prendre contact » mène vers')+'<div class="lnk"><label>Numéro de téléphone affiché par « Voir le numéro »<input data-phone type="tel" autocomplete="off" placeholder="06 00 00 00 00" value="'+esc(S.phone_btn)+'"></label></div>'+socPanel()+cbPanel()+'</div>'
     +'</main>'
     +'<footer><div class="wrap">'+ftxt()+'<a class="fml" href="#mentions">Mentions légales</a>'+((!window.claude||isOwner)?'<a class="fml" href="#suivi">Suivi</a>':'')+socHtml()+'</div></footer>';
   }
@@ -2520,6 +2703,19 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
       if(!rows.length)h+='<tr><td colspan="5" class="crm-sempty">Aucun clic enregistré sur cette période.</td></tr>';
       rows.forEach(function(r){h+='<tr><td>'+esc(r.b)+'</td><td>'+esc(statSec(r.s))+'</td><td class="n">'+statNum(r.c)+'</td><td class="n">'+statNum(r.v)+'</td><td class="n">'+statPct(r.c,r.v)+'</td></tr>';});
       h+='</tbody><tfoot><tr><td>Total</td><td></td><td class="n">'+statNum(d.totalClicks)+'</td><td class="n">'+statNum(d.totalViews)+'</td><td class="n">'+statPct(d.totalClicks,d.totalViews)+'</td></tr></tfoot></table></div>';
+      if(d.chat){
+        var c=d.chat,cr=c.rows.map(function(r){return {s:r.section,o:r.opens,v:d.views[r.section]||0,sg:r.suggested,fr:r.free,na:r.noAnswer};}).sort(function(a,b){return b.o-a.o||b.sg+b.fr-a.sg-a.fr;});
+        h+='<h3 class="crm-sh">Chatbot <small>· compté à part, non inclus dans les clics, le total ni le taux de clic ci-dessus</small></h3><div class="crm-swrap"><table class="crm-stbl"><thead><tr><th>Section</th><th class="n">Clics chatbot</th><th class="n">Vues</th><th class="n">Taux de clic chatbot</th><th class="n">Questions suggérées</th><th class="n">Questions libres</th><th class="n">Dont sans réponse</th></tr></thead><tbody>';
+        if(!cr.length)h+='<tr><td colspan="7" class="crm-sempty">Aucune utilisation du chatbot sur cette période.</td></tr>';
+        cr.forEach(function(r){h+='<tr><td>'+esc(statSec(r.s))+'</td><td class="n">'+statNum(r.o)+'</td><td class="n">'+statNum(r.v)+'</td><td class="n">'+statPct(r.o,r.v)+'</td><td class="n">'+statNum(r.sg)+'</td><td class="n">'+statNum(r.fr)+'</td><td class="n">'+statNum(r.na)+'</td></tr>';});
+        h+='</tbody><tfoot><tr><td>Total chatbot</td><td class="n">'+statNum(c.totalOpens)+'</td><td class="n">'+statNum(d.totalViews)+'</td><td class="n">'+statPct(c.totalOpens,d.totalViews)+'</td><td class="n">'+statNum(c.totalSuggested)+'</td><td class="n">'+statNum(c.totalFree)+'</td><td class="n">'+statNum(c.totalNoAnswer)+'</td></tr></tfoot></table></div>';
+        h+='<p class="crm-hint">Questions posées : '+statNum(c.totalSuggested+c.totalFree)+' ('+statNum(c.totalSuggested)+' suggérées cliquées, '+statNum(c.totalFree)+' libres envoyées). Le texte des questions libres n\'est pas conservé.</p>';
+        if(c.suggested.length){
+          h+='<h3 class="crm-sh">Questions suggérées cliquées</h3><div class="crm-swrap"><table class="crm-stbl"><thead><tr><th>Question</th><th class="n">Clics</th></tr></thead><tbody>';
+          c.suggested.slice().sort(function(a,b){return b.count-a.count||a.question.localeCompare(b.question);}).forEach(function(r){h+='<tr><td>'+esc(r.question)+'</td><td class="n">'+statNum(r.count)+'</td></tr>';});
+          h+='</tbody></table></div>';
+        }
+      }
       h+='<p class="crm-hint">Taux de clic = clics ÷ vues de la section où se trouve le bouton × 100. Il peut dépasser 100 % si une même personne clique plusieurs fois. Les visites faites depuis ce Suivi, la maquette ou un navigateur automatisé ne sont pas comptées.</p>';
     }else if(STAT.loading)h+='<p class="crm-hint">Chargement…</p>';
     el.innerHTML=h;
@@ -2563,7 +2759,7 @@ html.pv .dbackdrop{left:max(0px,calc(50% - var(--pvw)/2));right:max(0px,calc(50%
     if(!trkOn())return;
     var t=e.target&&e.target.closest?e.target:null;if(!t)return;
     var el=t.closest('#root [data-cta], #root .floatcta .btn, #root .duo a, #root a.person, #contact-form button[type="submit"], #root a.btn');
-    if(!el||el.closest('[data-view="suivi"]'))return;
+    if(!el||el.closest('[data-view="suivi"]')||el.closest('[data-chatbot]'))return;
     var lab;
     if(el.matches('a.person'))lab='Voir ma page';
     else if(el.matches('.duo a')){var sm=el.querySelector('small');lab=sm?sm.textContent:'';}
