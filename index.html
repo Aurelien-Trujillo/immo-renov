@@ -625,6 +625,10 @@ header{container-type:inline-size}
 .crm-form [data-g].off{display:none!important}
 #crm-list .crm-l4{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px;min-width:0}
 #crm-list .crm-l4 span{overflow-wrap:anywhere}
+/* Typographie cohérente Immobilier / Rénovation : titres = taille de « Diagnostics et conformité », textes d'intro = taille de l'accroche de l'accueil, retour à la ligne automatique */
+.band[data-view="immobilier"] h2,.band[data-view="renovation"] h2{font-size:2rem;line-height:1.15;text-wrap:wrap;white-space:normal;max-width:none}
+.band[data-view="immobilier"] .sub,.band[data-view="renovation"] .sub,.band[data-view="immobilier"] .blk-titre ~ .sub{font-size:clamp(.9rem,2.1cqw,1.2rem);line-height:1.45;text-wrap:wrap;white-space:normal;max-width:none}
+.band[data-view="immobilier"] .blk-titre h3,.band[data-view="renovation"] .blk-titre h3{text-wrap:wrap;white-space:normal}
 #crm-stats[hidden]{display:none}
 .crm-statsmode .crm-imp,.crm-statsmode .crm-form,.crm-statsmode #lay-suivi{display:none}
 #crm-stats{font-size:.9rem;line-height:1.45;color:var(--ink)}
